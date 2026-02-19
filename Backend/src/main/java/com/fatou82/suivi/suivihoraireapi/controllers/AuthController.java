@@ -55,30 +55,32 @@ public class AuthController {
                                 content = @Content(schema = @Schema(implementation = AuthResponse.class))),
                    @ApiResponse(responseCode = "401", description = "Identifiants invalides ou utilisateur non trouvé.")
                })
+    // Dans AuthController.java
     @PostMapping("/login")
     public ResponseEntity<?> createAuthenticationToken(@Valid @RequestBody AuthRequest authenticationRequest) {
-        
         try {
-            // 1. Authentification via Spring Security
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(authenticationRequest.getEmail(), authenticationRequest.getMotDePasse())
             );
-            
-            // 2. Récupération des détails de l'utilisateur après l'authentification réussie
+
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-            
-            // 3. Extraction des rôles pour le JWT
+
+            // 1. Récupérer l'employé
+            Employe employe = employeService.findByEmail(userDetails.getUsername());
+
+            // 2. Vérification de l'état actif
+            if (Boolean.FALSE.equals(employe.getActif())) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(Collections.singletonMap("message", "Accès refusé : votre compte est inactif."));
+            }
+
+            // 3. Si actif, on continue normalement
             List<String> roles = userDetails.getAuthorities().stream()
                     .map(GrantedAuthority::getAuthority)
                     .collect(Collectors.toList());
 
-            // 4. Création du JWT
-            final String jwt = jwtUtil.generateToken(userDetails, roles);
+            final String jwt = jwtUtil.generateToken(userDetails, roles, employe.getId());
 
-            // 5. Récupérer l'entité Employe complète pour obtenir le matricule
-            Employe employe = employeService.findByEmail(userDetails.getUsername());
-
-            // 6. Retourner la réponse
             return ResponseEntity.ok(AuthResponse.builder()
                     .token(jwt)
                     .matricule(employe.getMatricule())
@@ -87,14 +89,10 @@ public class AuthController {
                     .build());
 
         } catch (BadCredentialsException e) {
-            // Mauvais identifiants
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Collections.singletonMap("message", "Email ou mot de passe invalide."));
-        } catch (AuthenticationException e) {
-            // Autres erreurs d'authentification
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Collections.singletonMap("message", "Erreur d'authentification."));
         }
     }
-    
+
     /**
      * Endpoint d'enregistrement public d'un employé
      */

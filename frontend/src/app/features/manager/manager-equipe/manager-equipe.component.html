@@ -1,0 +1,136 @@
+<div class="container-fluid">
+  <h2 class="page-title">Suivi de l'Équipe & Alertes</h2>
+
+  <div class="action-bar-wrapper">
+    <div class="filter-group">
+      <div class="search-container">
+        <i class="fas fa-calendar-alt search-icon"></i>
+        <input type="date" class="search-input" [(ngModel)]="dateFiltre" (change)="filtrer()">
+      </div>
+
+      <select class="search-input ms-2" [(ngModel)]="typeFiltre" (change)="filtrer()">
+        <option value="">Tous les types</option>
+        <option value="RETARD">Retards</option>
+        <option value="ABSENCE_NON_JUSTIFIEE">Absences</option>
+        <option value="ABSENCE_JUSTIFIEE">Justifiées / Congés</option>
+      </select>
+
+      <button class="btn-all ms-2" (click)="voirTout()">
+        <i class="fas fa-history"></i> Tout
+      </button>
+
+      <button class="btn-success-custom ms-auto" (click)="executerScan()">
+        <i class="fas fa-sync"></i> Actualisez
+      </button>
+    </div>
+  </div>
+
+  <div class="table-container-wrapper">
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+        <tr>
+          <th>Membre</th>
+          <th>Poste</th>
+          <th>Date</th>
+          <th>Type / Motif</th>
+          <th>Justification</th>
+          <th>Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let a of alertesPaginees" [ngClass]="{
+          'border-left-danger': a.type === 'ABSENCE_NON_JUSTIFIEE',
+          'border-left-warning': a.type === 'RETARD',
+          'border-left-success': a.estTraitee && !a.motifAutomatique?.includes('Congé'),
+          'border-left-info': a.motifAutomatique?.includes('Congé')
+        }">
+          <td class="text-start">
+            <div class="fw-bold"><strong>{{ a.employe.prenom }} {{ a.employe.nom }}</strong></div>
+            <small class="text-muted">{{ a.employe.matricule }}</small>
+          </td>
+          <td><span class="badge-source">{{ a.employe.poste.nom }}</span></td>
+          <td class="text-center">{{ a.dateAbsence | date:'dd/MM/yyyy' }}</td>
+          <td class="text-center">
+          <span *ngIf="a.motifAutomatique?.toLowerCase().includes('congé')" class="status-badge bg-info-soft">
+            <i class="fas fa-umbrella-beach me-1"> </i> EN CONGÉ
+          </span>
+
+                    <ng-container *ngIf="!a.motifAutomatique?.toLowerCase().includes('congé')">
+
+            <span *ngIf="a.type === 'RETARD' && a.heurePointageEffectif" class="status-badge bg-success-soft">
+              <i class="fas fa-check-circle me-1"></i> PRÉSENT (RETARD)
+            </span>
+
+                      <span *ngIf="a.type === 'RETARD' && !a.heurePointageEffectif" class="status-badge bg-warning-soft">
+              EN RETARD
+            </span>
+
+                      <span *ngIf="a.type !== 'RETARD'" class="status-badge" [ngClass]="{
+                'bg-danger-soft': a.type === 'ABSENCE_NON_JUSTIFIEE',
+                'bg-success-soft': a.type === 'ABSENCE_JUSTIFIEE'
+              }">
+              {{ a.type.replace('_', ' ') }}
+            </span>
+                    </ng-container>
+
+                    <div *ngIf="a.type === 'RETARD' && a.heurePointageEffectif" class="mt-1">
+            <span class="badge bg-light text-dark border-0 small" style="font-size: 0.8rem;">
+              Arrivé à : {{ a.heurePointageEffectif }}
+            </span>
+            </div>
+
+            <div class="small text-muted mt-1 text-truncate" [title]="a.motifAutomatique" style="font-size: 0.8rem; font-style: italic;">
+              {{ a.motifAutomatique }}
+            </div>
+          </td>
+          <td class="justification-cell">
+            <em *ngIf="a.estTraitee" class="text-muted small">{{ a.justificationManager }}</em>
+
+            <span *ngIf="!a.estTraitee && a.type === 'RETARD' && a.heurePointageEffectif" class="text-success small">
+              <i class="fas fa-info-circle me-1"></i> Présence confirmée
+            </span>
+
+                      <span *ngIf="!a.estTraitee && (!a.heurePointageEffectif || a.type !== 'RETARD')"
+                            class="badge bg-warning-soft animate-pulse">
+              En attente d'arbitrage
+            </span>
+          </td>
+          <td class="text-center">
+            <button *ngIf="!a.estTraitee && (a.type !== 'RETARD' || !a.heurePointageEffectif)"
+                    class="btn-success-custom"
+                    (click)="ouvrirArbitrage(a)">
+              <i class="fas fa-gavel me-1"></i> Arbitrer
+            </button>
+
+            <span *ngIf="a.estTraitee || (a.type === 'RETARD' && a.heurePointageEffectif)"
+                  class="text-success-custom fw-bold small">
+              <i class="fas fa-check-double me-1"></i> Terminé
+            </span>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+
+      <div *ngIf="alertes.length === 0" class="alert-warning text-center rounded-3 mt-3">
+        Aucune alerte trouvée pour cette sélection.
+      </div>
+    </div>
+    <div class="pagination-container" *ngIf="totalPages > 1">
+      <div class="pagination-info">
+        Affichage de <b>{{ alertesPaginees.length }}</b> sur <b>{{ alertes.length }}</b> alertes
+      </div>
+      <div class="pagination-controls">
+        <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)" class="btn-page">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <span class="page-number">Page {{ currentPage }} / {{ totalPages }}</span>
+
+        <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)" class="btn-page">
+           <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

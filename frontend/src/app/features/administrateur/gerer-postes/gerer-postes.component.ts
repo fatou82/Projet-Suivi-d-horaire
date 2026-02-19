@@ -18,6 +18,8 @@ export class GererPostesComponent implements OnInit {
   showForm = false;
   isEditMode = false;
   currentPoste: any = { nom: '', abreviation: '', description: '' };
+  currentPage: number = 1;
+  itemsPerPage: number = 10;
 
   constructor(private posteService: PosteService, private cdr: ChangeDetectorRef) {}
 
@@ -40,6 +42,7 @@ export class GererPostesComponent implements OnInit {
     this.filteredPostes = this.postes.filter(p =>
       p.nom.toLowerCase().includes(term) || p.abreviation.toLowerCase().includes(term)
     );
+    this.currentPage = 1; // Retour en page 1
     this.cdr.markForCheck();
   }
 
@@ -85,6 +88,24 @@ export class GererPostesComponent implements OnInit {
           alert("Impossible de supprimer : " + (err.error?.message || "Des employés utilisent ce poste."));
         }
       });
+    }
+  }
+  // 1. Liste découpée pour l'affichage (Pagination)
+  get postesPagines() {
+    const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+    return this.filteredPostes.slice(startIndex, startIndex + this.itemsPerPage);
+  }
+
+  // 2. Nombre total de pages
+  get totalPages(): number {
+    return Math.ceil(this.filteredPostes.length / this.itemsPerPage);
+  }
+
+  // 3. Navigation
+  goToPage(page: number): void {
+    if (page >= 1 && page <= this.totalPages) {
+      this.currentPage = page;
+      this.cdr.markForCheck();
     }
   }
 }

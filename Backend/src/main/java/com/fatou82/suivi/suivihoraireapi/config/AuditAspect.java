@@ -1,10 +1,9 @@
 package com.fatou82.suivi.suivihoraireapi.config;
 
 import com.fatou82.suivi.suivihoraireapi.annotations.LogAction;
-import com.fatou82.suivi.suivihoraireapi.entities.Pointage;
+import com.fatou82.suivi.suivihoraireapi.entities.*;
 import com.fatou82.suivi.suivihoraireapi.enums.PointageType;
 import com.fatou82.suivi.suivihoraireapi.services.AuditLogService;
-import com.fatou82.suivi.suivihoraireapi.entities.Employe; // Assurez-vous d'importer votre entité
 import lombok.RequiredArgsConstructor;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.AfterReturning;
@@ -12,7 +11,7 @@ import org.aspectj.lang.annotation.Aspect;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.stream.Collectors; // Import nécessaire pour transformer la liste
+import java.util.stream.Collectors;
 
 @Aspect
 @Component
@@ -27,59 +26,63 @@ public class AuditAspect {
         String details = "";
 
         try {
-            // CAS SPECIAL : UPDATE_CONFIGS (result est null car la méthode est void)
-            if ("UPDATE_CONFIGS".equals(logAction.actionType())) {
+            // 1. GESTION DES ENTITÉS CONGÉS
+            if (result instanceof TypeConge) {
+                TypeConge tc = (TypeConge) result;
+                idCible = tc.getId();
+                details = String.format("[TYPE CONGÉ] %s | Plafond: %s j",
+                        tc.getNom(), tc.getMaxJoursParTypeConge() != null ? tc.getMaxJoursParTypeConge() : "Illimité");
+            }
+            else if (result instanceof DemandeConge) {
+                DemandeConge dc = (DemandeConge) result;
+                idCible = dc.getId();
+                details = String.format("[DEMANDE] Employé: %s %s | Type: %s | Période: %s au %s | Statut: %s",
+                        dc.getDemandeur().getPrenom(), dc.getDemandeur().getNom(),
+                        dc.getTypeConge().getNom(), dc.getDateDebut(), dc.getDateFin(), dc.getStatut());
+            }
+
+            // 2. GESTION DES MÉTHODES VOID (Validation)
+            else if (result == null && (logAction.actionType().contains("VALIDER") || logAction.actionType().contains("REFUSER"))) {
                 Object[] args = joinPoint.getArgs();
-                if (args.length > 0 && args[0] instanceof List) {
-                    List<?> configs = (List<?>) args[0];
-                    details = String.format("[BULK UPDATE] %d paramètres système mis à jour.", configs.size());
+                if (args.length > 0 && args[0] instanceof Long) {
+                    idCible = (Long) args[0];
+                    details = String.format("Action [%s] exécutée sur l'ID cible: %d", logAction.actionType(), idCible);
                 }
             }
 
-            // CAS SPECIAL : Pointage (Entrée/Sortie)
-            else
-            if (result instanceof Pointage) {
+            // 3. GESTION DES POINTAGES
+            else if (result instanceof Pointage) {
                 Pointage p = (Pointage) result;
-                String heureFmt = p.getHeurePointage().toLocalTime().toString().substring(0, 5); // Ex: "17:05"
-
-                if (p.getTypePointage().equals(PointageType.SORTIE)) {
-                    // Affichage combiné : Heure de sortie + Durée calculée
-                    details = String.format("[SORTIE] Pointage à %s | Durée totale travaillée : %.2f h",
-                            heureFmt, p.getDureeTotale());
+                idCible = p.getId();
+                String heureFmt = p.getHeurePointage().toLocalTime().toString().substring(0, 5);
+                if (PointageType.SORTIE.equals(p.getTypePointage())) {
+                    details = String.format("[SORTIE] Pointage à %s | Durée travaillée : %.2f h", heureFmt, p.getDureeTotale());
                 } else {
-                    details = String.format("[%s] Pointage enregistré à %s",
-                            p.getTypePointage(), heureFmt);
+                    details = String.format("[%s] Pointage enregistré à %s", p.getTypePointage(), heureFmt);
                 }
             }
 
-            // CAS GENERAL : result n'est pas null (Employe, Poste, etc.)
-            else if (result != null) {
-                try {
-                    idCible = (Long) result.getClass().getMethod("getId").invoke(result);
-                } catch (Exception e) { /* Pas d'ID ? Pas grave */ }
-
-                if (result instanceof Employe) {
-                    Employe emp = (Employe) result;
-                    String tousLesRoles = emp.getRoles().stream()
-                            .map(role -> role.getNom().toString())
-                            .collect(Collectors.joining(", "));
-
-                    details = String.format("[%s] ID: %d | Matricule: %s | Nom: %s %s | Rôles: %s",
-                            logAction.actionType().contains("UPDATE") ? "MODIFICATION" : "CREATION",
-                            idCible, emp.getMatricule(), emp.getPrenom(), emp.getNom(), tousLesRoles);
-                } else {
-                    details = "Cible: " + logAction.entite() + " | Détails: " + result.toString();
-                }
+            // 4. GESTION DES EMPLOYÉS
+            else if (result instanceof Employe) {
+                Employe emp = (Employe) result;
+                idCible = emp.getId();
+                String tousLesRoles = (emp.getRoles() != null) ? emp.getRoles().stream()
+                        .map(role -> role.getNom().toString())
+                        .collect(Collectors.joining(", ")) : "Aucun rôle";
+                details = String.format("Employé: %s %s (Matricule: %s) | Rôles: %s",
+                        emp.getPrenom(), emp.getNom(), emp.getMatricule(), tousLesRoles);
             }
+
         } catch (Exception e) {
-            details = "Erreur lors du log de l'action: " + logAction.actionType();
+            details = "Erreur capture audit: " + logAction.actionType() + " - " + e.getMessage();
         }
 
-        // Sécurité : Si après tout ça details est encore vide, on met un message par défaut
         if (details.isEmpty()) {
-            details = "Action effectuée sur " + logAction.entite();
+            details = "Action effectuée sur l'entité : " + logAction.entite();
         }
 
+        // --- APPEL DU SERVICE D'AUDIT (CORRIGÉ) ---
+        // On appelle simplement la méthode du service, on ne la définit pas ici !
         auditLogService.logAdminAction(
                 logAction.actionType(),
                 logAction.entite(),

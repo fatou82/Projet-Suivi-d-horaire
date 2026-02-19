@@ -1,42 +1,58 @@
-<h2>Mes Statistiques Personnelles</h2>
+<div class="container" *ngIf="stats; else loading">
+  <h2 class="page-title">Mes Statistiques Personnelles</h2>
 
-<div class="stats-grid">
-  <div class="stat-card">
-    <span class="label">Solde Congés</span>
-    <span class="value">22 Jours</span>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="label">Solde Congés</span>
+      <span class="value">{{ stats.soldeConges }} Jours</span>
+    </div>
+    <div class="stat-card blue">
+      <span class="label">Heures (Semaine)</span>
+      <span class="value">{{ stats.heuresSemaine }} h</span>
+    </div>
+    <div class="stat-card" [ngClass]="{
+      'green': stats.statutActuel === 'Présent',
+      'orange': stats.statutActuel === 'Absent',
+      'blue-light': stats.statutActuel === 'En Congé'
+    }">
+      <span class="label">Statut Actuel</span>
+      <span class="value">{{ stats.statutActuel }}</span>
+    </div>
   </div>
-  <div class="stat-card blue">
-    <span class="label">Heures (Semaine)</span>
-    <span class="value">38.5 h</span>
-  </div>
-  <div class="stat-card orange">
-    <span class="label">Statut Actuel</span>
-    <span class="value">Présent</span>
-  </div>
-</div>
 
-<div class="charts-container">
-  <div class="chart-box">
-    <h3>Mes heures par jour (7 derniers jours)</h3>
-    <div class="placeholder-chart bar-chart"></div>
+  <div class="charts-container">
+    <div class="chart-box">
+      <h3>Mes heures par jour (7 derniers jours)</h3>
+      <div class="canvas-wrapper">
+        <canvas #barChart></canvas>
+      </div>
+    </div>
+
+    <div class="chart-box">
+      <h3>Informations Poste</h3>
+      <div class="info-content mt-3">
+        <p><strong>Département :</strong> {{ stats.departement }}</p>
+        <p><strong>Manager :</strong> {{ stats.nomManager }}</p>
+      </div>
+    </div>
   </div>
-  <div class="chart-box">
-    <h3>Informations Poste</h3>
-    <div class="info-content mt-3">
-      <p><strong>Département :</strong> Développement</p>
-      <p><strong>Manager :</strong> Jean Dupont</p>
+
+  <div class="alerts-container">
+
+    <div *ngIf="estEnRetard()" class="alert-item warning">
+      <strong>⚠️ ATTENTION : RETARD</strong> — Vous avez dépassé {{ stats.seuilRetard }}.
+    </div>
+
+    <div *ngIf="estAbsent()" class="alert-item danger">
+      <strong>🚫 STATUT : ABSENCE</strong> — Limite de {{ stats.seuilAbsence }} dépassée.
+    </div>
+
+    <div *ngIf="!estEnRetard() && !estAbsent() && !estDejaPointe('ENTREE')" class="alert-item info">
+      <strong>ℹ️ EN ATTENTE</strong> — Vous n'avez pas encore pointé.
     </div>
   </div>
 </div>
 
-<section class="alerts-section">
-  <h3>Notifications & Alertes</h3>
-  <div class="alert-list">
-    <div class="alert-item warning">
-      ⚠️ Attention : Retard de 15 minutes détecté le 12/01/2026.
-    </div>
-    <div class="alert-item info">
-      ℹ️ Votre demande de congé pour le mois prochain a été validée.
-    </div>
-  </div>
-</section>
+<ng-template #loading>
+  <div class="loader">Chargement de vos données...</div>
+</ng-template>

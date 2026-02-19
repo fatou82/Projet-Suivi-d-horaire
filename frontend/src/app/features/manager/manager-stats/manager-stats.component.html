@@ -1,0 +1,57 @@
+<div class="header-flex">
+  <h2 class="page-title">Tableau de bord Équipe</h2>
+  <div class="filter-container">
+    <div class="date-range-group">
+      <label>Du</label>
+      <input type="date" #dateDebut>
+      <label>Au</label>
+      <input type="date" #dateFin>
+    </div>
+
+    <button class="btn-apply" (click)="chargerStats(dateDebut.value, dateFin.value)">
+     Filtrer
+    </button>
+
+    <button class="btn-today" (click)="dateDebut.value=''; dateFin.value=''; chargerStats()">
+      Aujourd'hui
+    </button>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="label">Membres Totaux</span>
+    <span class="value">{{ stats?.totalEquipe || 0 }}</span>
+  </div>
+  <div class="stat-card blue">
+    <span class="label">Présents aujourd'hui</span>
+    <span class="value">{{ stats?.presentsAujourdhui || 0 }}</span>
+  </div>
+  <div class="stat-card orange">
+    <span class="label">Demandes à valider</span>
+    <span class="value">{{ stats?.demandesCongesEnAttente || 0 }}</span>
+  </div>
+  <div class="stat-card red">
+    <span class="label">Alertes signalées</span>
+    <span class="value">{{ stats?.alertesATraiter || 0 }}</span>
+  </div>
+</div>
+
+<div class="charts-container">
+  <div class="chart-box">
+    <h3>Répartition des Alertes</h3>
+    <div class="canvas-wrapper">
+      <canvas #pieChart></canvas>
+    </div>
+  </div>
+
+  <div class="chart-box">
+    <h3>Évolution des présences</h3>
+    <div class="canvas-wrapper">
+      <div *ngIf="!(stats?.evolutionPresence | keyvalue)?.length" class="no-data-msg">
+        Aucune donnée de présence sur cette période
+      </div>
+      <canvas #lineChart></canvas>
+    </div>
+  </div>
+</div>

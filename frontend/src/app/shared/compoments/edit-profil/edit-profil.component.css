@@ -105,3 +105,30 @@
 .close-btn:hover {
   color: #ff0000;
 }
+
+/* Conteneur pour l'input et l'icône */
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* On ajuste l'input pour laisser de la place à l'icône */
+.password-input-wrapper input {
+  width: 100%;
+  padding-right: 40px; /* Espace pour l'œil */
+}
+
+/* Style de l'icône */
+.password-input-wrapper i {
+  position: absolute;
+  right: 15px;
+  cursor: pointer;
+  color: #666;
+  transition: color 0.2s;
+  z-index: 10;
+}
+
+.password-input-wrapper i:hover {
+  color: #2c3e50; /* Couleur au survol */
+}

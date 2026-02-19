@@ -1,0 +1,39 @@
+<h2 class="page-title">Tableau de bord RH</h2>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="label">Alertes non traitées</span>
+    <span class="value">{{ stats?.alertesNonTraitees || 0 }}</span>
+  </div>
+
+  <div class="stat-card blue">
+    <span class="label">En Congés ce jour</span>
+    <span class="value">{{ stats?.enCongeAujourdhui || 0 }}</span>
+  </div>
+
+  <div class="stat-card orange">
+    <span class="label">Taux d'absentéisme</span>
+    <span class="value">{{ stats?.tauxAbsenteismeMensuel || 0 }}%</span>
+  </div>
+
+  <div class="stat-card red">
+    <span class="label">Annulations (Impact Projet)</span>
+    <span class="value">{{ stats?.congesAnnulesMois || 0 }}</span>
+  </div>
+</div>
+
+<div class="charts-container">
+  <div class="chart-box">
+    <h3>État des demandes (Statuts)</h3>
+    <div class="canvas-wrapper">
+      <canvas #barChart></canvas>
+    </div>
+  </div>
+
+  <div class="chart-box">
+    <h3>Répartition par Type de Congé</h3>
+    <div class="canvas-wrapper">
+      <canvas #pieChart></canvas>
+    </div>
+  </div>
+</div>

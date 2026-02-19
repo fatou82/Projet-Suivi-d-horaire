@@ -1,0 +1,163 @@
+/* --- Structure --- */
+.container-fluid {
+  padding: 30px;
+  background-color: #f4f7f6;
+  min-height: 100vh;
+}
+
+.page-title {
+  font-size: 1.8rem;
+  color: #2c3e50;
+  font-weight: 700;
+  margin-bottom: 25px;
+}
+
+.table-container-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* --- Barre de recherche --- */
+.filter-group {
+  background: white;
+  padding: 10px 20px;
+  border-radius: 12px;
+  display: inline-flex;
+  margin-bottom: 20px;
+  border: 1px solid #e0e0e0;
+}
+
+.search-input {
+  border: none;
+  outline: none;
+  font-weight: 500;
+  margin-left: 10px;
+  width: 250px;
+}
+
+/* --- Tableau --- */
+.table {
+  width: 100%;
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0 12px;
+}
+
+.table thead th {
+  background-color: #f8faff;
+  color: #7f8c8d;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  padding: 15px;
+  border: none;
+  text-align: center;
+}
+
+.table td {
+  padding: 15px;
+  text-align: center;
+  vertical-align: middle;
+  background-color: white;
+}
+
+/* Bordures de statut à gauche */
+.border-left-present { border-left: 5px solid #27ae60 !important; }
+.border-left-absent { border-left: 5px solid #e74c3c !important; }
+.border-left-warning { border-left: 5px solid #f39c12 !important; }
+.border-left-info { border-left: 5px solid #3498db !important; }
+
+/* Badges Soft */
+.status-badge {
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.bg-success-soft { background-color: #e1f7ec; color: #27ae60; }
+.bg-danger-soft  { background-color: #fff0f0; color: #e74c3c; }
+.bg-warning-soft { background-color: #fff4e5; color: #f39c12; }
+.bg-info-soft    { background-color: #ebf5ff; color: #3498db; }
+
+.badge-source {
+  background: #f1f5f9;
+  padding: 4px 8px;
+  border-radius: 5px;
+  color: #475569;
+}
+
+/* --- Style des lignes au survol --- */
+.table tbody tr {
+  transition: all 0.2s ease-in-out; /* Transition douce pour l'effet chic */
+  cursor: default;
+}
+
+.table tbody tr:hover {
+  background-color: #f8faff; /* Légère coloration au survol */
+  transform: scale(1.005); /* Très léger zoom pour donner du relief */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); /* Ombre légère au survol */
+  z-index: 1;
+}
+
+/* --- Bordure à gauche selon le statut (Optionnel mais recommandé) --- */
+.table tbody tr {
+  border-left: 4px solid transparent; /* Prépare la bordure */
+}
+
+/* Ajoute ces classes dynamiquement si tu veux l'effet bordure à gauche */
+.border-left-present { border-left-color: #27ae60 !important; }
+.border-left-absent { border-left-color: #e74c3c !important; }
+.border-left-warning { border-left-color: #f39c12 !important; }
+.border-left-info { border-left-color: #3498db !important; }
+
+.pagination-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  background: white; /* Fond blanc pour correspondre au tableau */
+  border-top: 1px solid #eee;
+  margin-top: -15px; /* Pour bien coller au bas du tableau arrondi */
+  border-bottom-left-radius: 15px;
+  border-bottom-right-radius: 15px;
+}
+
+.pagination-info {
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.btn-page {
+  background: white;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #495057;
+}
+
+.btn-page:hover:not(:disabled) {
+  background: #d8dadc;
+  color: white;
+  border-color: #858788;
+}
+
+.btn-page:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.page-number {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #2c3e50;
+}
+
+

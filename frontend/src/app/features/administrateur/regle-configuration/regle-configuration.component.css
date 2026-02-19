@@ -105,3 +105,191 @@ input[type="number"] {
   max-width: 320px;
   padding: 8px 12px;
 }
+
+.schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); /* Colonnes automatiques */
+  gap: 10px;
+  padding: 10px 0;
+}
+
+.day-column {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 10px;
+  padding: 10px;
+  transition: all 0.2s;
+}
+
+.day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  border-bottom: 2px solid #3498db;
+  padding-bottom: 5px;
+}
+
+.day-name {
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: #2c3e50;
+}
+
+.status-select {
+  border: none;
+  background: transparent;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: #3498db;
+}
+
+.day-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.input-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.input-stack label {
+  font-size: 0.65rem;
+  color: #95a5a6;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.input-stack input {
+  font-size: 0.8rem;
+  padding: 4px;
+  border-radius: 5px;
+  border: 1px solid #ced4da;
+  width: 100%;
+}
+
+.day-off-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 60px;
+  color: #bdc3c7;
+  font-size: 0.75rem;
+}
+
+.day-off-msg i { font-size: 1.2rem; margin-bottom: 5px; }
+
+/* Adaptation pour la carte */
+.weekly-schedule {
+  grid-column: 1 / -1; /* Prend toute la largeur de la grille principale */
+}
+
+.holidays-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 50px;
+  padding: 10px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.holiday-badge {
+  background: #e3f2fd;
+  color: #1976d2;
+  padding: 5px 12px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  border: 1px solid #bbdefb;
+}
+
+.delete-icon {
+  cursor: pointer;
+  color: #d32f2f;
+  transition: transform 0.2s;
+}
+
+.delete-icon:hover {
+  transform: scale(1.2);
+}
+
+.empty-msg {
+  color: #999;
+  font-style: italic;
+  font-size: 0.85rem;
+}
+
+/* Bouton "+" harmonisé avec tes couleurs */
+.btn-add-icon {
+  background-color: #3498db;
+  color: white;
+  border: 1px solid #dcdde1;
+  border-left: none;
+  padding: 0 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 0 4px 4px 0;
+  transition: background 0.2s;
+}
+
+.btn-add-icon:hover:not(:disabled) {
+  background-color: #2980b9;
+}
+
+.btn-add-icon:disabled {
+  background-color: #bdc3c7;
+  cursor: not-allowed;
+}
+
+/* Zone d'affichage des jours fériés */
+.holidays-display-area {
+  background: #fdfdfd;
+  border: 1px solid #eee;
+  border-radius: 4px;
+  padding: 10px;
+  min-height: 80px;
+}
+
+.holiday-chip {
+  display: inline-flex;
+  align-items: center;
+  background: #2c3e50; /* Couleur sombre comme tes headers */
+  color: white;
+  padding: 2px 10px;
+  border-radius: 4px; /* Carré arrondi comme tes inputs */
+  margin: 3px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.no-data-msg {
+  font-size: 0.8rem;
+  color: #bdc3c7;
+  text-align: center;
+  margin-top: 15px;
+}
+
+.mt-3 { margin-top: 1rem; }
+
+.btn-remove {
+  background: none;
+  border: none;
+  color: #ff7675;
+  margin-left: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.btn-remove:hover {
+  color: #d63031;
+}

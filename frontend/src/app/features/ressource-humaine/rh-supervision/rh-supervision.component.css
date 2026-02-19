@@ -1,0 +1,422 @@
+/* --- Conteneur Principal --- */
+.container-fluid {
+  padding: 30px;
+  background-color: #f4f7f6;
+  min-height: 100vh;
+}
+
+.page-title {
+  font-size: 2rem;
+  flex: 1; /* Prend tout l'espace libre à gauche */
+  color: #2c3e50;
+  margin-bottom: 0 !important; /* Annule ta marge de 35px pour rester aligné */
+  white-space: nowrap;
+}
+
+.d-flex.gap-2 {
+  display: flex !important;
+  flex-direction: row !important; /* Force la ligne */
+  align-items: center;
+}
+
+/* --- Barre d'Action & Filtres Optimisée --- */
+.action-bar-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 12px;
+  padding: 15px;
+}
+
+.filter-group {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: nowrap; /* Empêche le retour à la ligne */
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+/* On réinitialise les boutons pour enlever les marges parasites */
+.btn-all {
+  height: 40px;
+  padding: 0 15px;
+  margin: 0 !important; /* Force la suppression des marges */
+  border-radius: 8px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.header-main-container {
+  display: flex;
+  align-items: center; /* Aligne verticalement le titre et les boutons */
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 30px auto;
+  gap: 20px;
+}
+
+.search-container {
+  display: flex;
+  align-items: center;
+  background: #f8faff;
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid #dcdfe6;
+  height: 40px;
+}
+
+.search-input {
+  border: none;
+  background: transparent;
+  font-weight: 600;
+  color: #2c3e50;
+  outline: none;
+  margin-top: 5px;
+}
+
+select.search-input {
+  cursor: pointer;
+  padding-right: 20px;
+}
+
+.btn-success-custom {
+  height: 40px;
+  margin-left: 0 !important;
+  white-space: nowrap;
+}
+
+/* --- Boutons : États de base --- */
+.btn-all {
+  transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+  cursor: pointer;
+}
+
+/* --- Effets au Survol (Hover) --- */
+.btn-all:hover {
+  transform: translateY(-2px); /* Soulève le bouton */
+  filter: brightness(1.1);    /* Éclaircit légèrement la couleur */
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.btn-all:active {
+  transform: translateY(0); /* Effet d'enfoncement au clic */
+}
+
+/* --- Centrage du message "Aucune alerte" --- */
+.alert-info.text-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px !important;
+  margin: 20px auto;
+  background-color: #f9f9f9;
+  color: #7f8c8d;
+  border-radius: 12px;
+}
+
+/* --- Tableau Chic --- */
+.table-container-wrapper {
+  background: white;
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.action-bar-wrapper,
+.table-container-wrapper {
+  width: 100%;
+  max-width: 1200px; /* On fixe une largeur max pour éviter que ça s'étale trop */
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.table {
+  width: 100%;
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0 12px;
+}
+
+th, td {
+  text-align: center;
+  padding: 15px !important;
+  vertical-align: middle;
+}
+
+/* Largeurs suggérées */
+th:nth-child(1), td:nth-child(1) { width: 18%; padding-left: 20px !important; } /* Membre */
+th:nth-child(2), td:nth-child(2) { width: 12%; } /* Poste */
+th:nth-child(3), td:nth-child(3) { width: 10%; } /* Date */
+th:nth-child(4), td:nth-child(4) { width: 25%; } /* Type / Motif (On donne plus de place ici) */
+th:nth-child(5), td:nth-child(5) { width: 20%; } /* Justification */
+th:nth-child(6), td:nth-child(6) { width: 15%; } /* Action */
+
+.justification-cell {
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #7f8c8d;
+  font-style: italic;
+}
+
+/* Optionnel : Affiche le texte complet au survol */
+.justification-cell:hover {
+  white-space: normal;
+  overflow: visible;
+  position: relative;
+  background: #fff;
+  z-index: 10;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  padding: 5px;
+  border-radius: 4px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.table thead th {
+  color: #7f8c8d;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  padding: 12px;
+  font-weight: 800;
+  border: none;
+  border-bottom: 2px solid #f8faff;
+}
+
+.table tbody tr {
+  background-color: white;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+  transition: all 0.3s ease;
+  border-radius: 10px;
+}
+
+.table tbody tr:hover {
+  transform: scale(1.005);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+.border-left-danger { border-left: 5px solid #e74c3c !important; }
+.border-left-warning { border-left: 5px solid #f39c12 !important; }
+.border-left-success { border-left: 5px solid #27ae60 !important; }
+
+.table td {
+  padding: 5px;
+  vertical-align: middle;
+  border: none;
+  background-color: #ffffff;
+}
+
+/* --- Badges Soft & Status --- */
+.status-badge {
+  padding: 5px 12px;
+  border-radius: 10px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.bg-danger-soft { background: #fee2e2; color: #dc2626; }
+.bg-warning-soft { background: #fef3c7; color: #d97706; }
+.bg-success-soft { background: #dcfce7; color: #16a34a; }
+
+.animate-pulse {
+  animation: pulse-warning 2s infinite;
+  font-size: 0.75rem;
+  padding: 6px 10px;
+}
+
+@keyframes pulse-warning {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(243, 156, 18, 0.4); }
+  70% { transform: scale(1.02); box-shadow: 0 0 0 6px rgba(243, 156, 18, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(243, 156, 18, 0); }
+}
+
+/* --- Boutons d'Action --- */
+.btn-success-custom {
+  background-color: #27ae60;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.btn-success-custom:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(39, 174, 96, 0.2);
+  cursor: pointer;
+}
+
+.text-success-custom {
+  color: #27ae60;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* --- Nouveau Style Bouton Arbitrer RH --- */
+.btn-arbitrer-rh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 30px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.btn-arbitrer-rh i {
+  font-size: 0.9rem;
+  transition: transform 0.3s ease;
+}
+
+.btn-arbitrer-rh:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+  background: linear-gradient(135deg, #2980b9 0%, #3498db 100%);
+}
+
+.btn-arbitrer-rh:hover i {
+  transform: rotate(-20deg); /* Petit effet de marteau qui se lève */
+}
+
+.btn-arbitrer-rh:active {
+  transform: translateY(-1px);
+}
+
+/* On garde ton animation pulse pour les badges en attente */
+.animate-pulse {
+  animation: pulse-animation 2s infinite;
+}
+
+@keyframes pulse-animation {
+  0% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(0.98); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.header-actions-group {
+  display: flex;
+  flex-direction: row; /* Force l'alignement en longueur */
+  align-items: center;
+  gap: 10px; /* Espace entre les boutons */
+  flex-shrink: 0; /* Empêche les boutons de rétrécir */
+  margin-top: 30px;
+}
+
+/* On s'assure que les boutons ne se superposent jamais */
+.header-actions-group .btn-all,
+.header-actions-group .btn-success-custom {
+  margin: 0 !important;
+}
+
+/* Couleurs spécifiques pour tes boutons du haut */
+.btn-urgence { background-color: #e74c3c; color: white; }
+.btn-historique { background-color: #2c3e50; color: white; }
+
+/* Style pour le badge En Congé */
+.bg-info-soft {
+  background-color: #e0f2fe !important; /* Bleu ciel léger */
+  color: #0369a1 !important;            /* Bleu foncé */
+  border: 1px solid #bae6fd;
+  padding: 5px 12px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Bordure latérale pour les lignes de congé */
+.border-left-info {
+  border-left: 5px solid #0ea5e9 !important;
+}
+
+/* Correction alignement pour le texte TERMINÉ */
+.text-success-custom.small {
+  font-size: 0.8rem !important; /* Taille réduite */
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #27ae60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+
+.text-success-custom i {
+  font-size: 0.75rem; /* L'icône reste lisible */
+}
+
+.pagination-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  border-top: 1px solid #eee;
+  margin-top: 5px; /* Pour bien coller au bas du tableau arrondi */
+  border-bottom-left-radius: 15px;
+  border-bottom-right-radius: 15px;
+}
+
+.pagination-info {
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.btn-page {
+  background: white;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #495057;
+}
+
+.btn-page:hover:not(:disabled) {
+  background: #d8dadc;
+  color: white;
+  border-color: #858788;
+}
+
+.btn-page:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.page-number {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #2c3e50;
+}
+

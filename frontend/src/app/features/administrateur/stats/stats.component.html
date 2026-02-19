@@ -1,44 +1,45 @@
-    <h2>Graphiques Statisiques</h2>
+<div class="container-fluid" *ngIf="adminStats">
+  <h2 class="page-title"><i class="fas fa-user-shield me-2"></i> Dashboard Admin Global</h2>
 
-    <div class="stats-grid">
-      <div class="stat-card">
-        <span class="label">Total Employés</span>
-        <span class="value">124</span>
-      </div>
-      <div class="stat-card blue">
-        <span class="label">Présents Aujourd'hui</span>
-        <span class="value">98%</span>
-      </div>
-      <div class="stat-card orange">
-        <span class="label">Heures Supplémentaires (Mois)</span>
-        <span class="value">450h</span>
-      </div>
-      <div class="stat-card red">
-        <span class="label">Retards Critiques</span>
-        <span class="value">5</span>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="label">Total Employés</span>
+      <span class="value">{{ adminStats.totalEmployes }}</span>
+      <i class="fas fa-users card-icon"></i>
+    </div>
+
+    <div class="stat-card blue">
+      <span class="label">Présents Aujourd'hui</span>
+      <span class="value">{{ adminStats.presentsAujourdhui }}</span>
+      <i class="fas fa-user-check card-icon"></i>
+    </div>
+
+    <div class="stat-card orange">
+      <span class="label">Employés en Pause</span>
+      <span class="value">{{ adminStats.employesEnPause }}</span>
+      <i class="fas fa-coffee card-icon"></i>
+    </div>
+
+    <div class="stat-card red">
+      <span class="label">Alertes du Jour</span>
+      <span class="value">{{ adminStats.totalAlertesJour }}</span>
+      <i class="fas fa-exclamation-triangle card-icon"></i>
+    </div>
+  </div>
+
+  <div class="charts-container">
+    <div class="chart-box">
+      <h3><i class="fas fa-chart-line me-2"></i> Flux de Présence (7 jours)</h3>
+      <div class="canvas-wrapper">
+        <canvas #lineChart></canvas>
       </div>
     </div>
 
-    <div class="charts-container">
-      <div class="chart-box">
-        <h3>Flux de Présence Hebdomadaire</h3>
-        <div class="placeholder-chart bar-chart"></div>
-      </div>
-      <div class="chart-box">
-        <h3>Répartition par Département</h3>
-        <div class="placeholder-chart pie-chart"></div>
+    <div class="chart-box">
+      <h3><i class="fas fa-chart-pie me-2"></i> Statut Actuel des Effectifs</h3>
+      <div class="canvas-wrapper">
+        <canvas #pieChart></canvas>
       </div>
     </div>
-
-    <section class="alerts-section">
-      <h3>Alertes & Notifications</h3>
-      <div class="alert-list">
-        <div class="alert-item warning">
-          ⚠️ 3 employés n'ont pas validé leurs heures hier.
-        </div>
-        <div class="alert-item info">
-          ℹ️ Nouveau règlement RH publié par le Manager.
-        </div>
-      </div>
-    </section>
-
+  </div>
+</div>

@@ -1,0 +1,327 @@
+/* --- Structure & Barre d'action --- */
+.container-fluid {
+  background-color: #f4f7f6;
+  min-height: 100vh;
+  padding: 25px !important;
+}
+
+.action-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.page-title {
+  color: #2c3e50;
+  font-weight: 700;
+  margin: 0;
+}
+
+.btn-add {
+  background-color: #3498db;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+}
+
+.btn-add:hover {
+  background-color: #2980b9;
+  transform: translateY(-2px);
+}
+
+/* --- Tableau --- */
+.table-responsive {
+  background: white;
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.table {
+  width: 100% !important;
+  vertical-align: middle;
+}
+
+.table thead th {
+  background-color: #f8faff;
+  color: #606a77;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  padding: 18px 15px;
+  border: none;
+  font-weight: 700;
+  text-align: center;
+}
+
+.table td {
+  padding: 15px;
+  text-align: center;
+  border-bottom: 1px solid #f1f1f1;
+}
+
+/* --- Badges --- */
+.badge-abrev {
+  background-color: #ebf5ff;
+  color: #3498db;
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.badge-status {
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  display: inline-block;
+  min-width: 110px;
+}
+
+.status-en-attente { background-color: #fff9db; color: #f59f00; }
+.status-validee { background-color: #ebfbee; color: #40c057; }
+.status-refusee { background-color: #fff5f5; color: #ff6b6b; }
+.status-approuve { background-color: #e6f7ff; color: #bbc806; }
+
+/* --- Modale & Inputs --- */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000;
+}
+
+.modal-card {
+  background: white;
+  border-radius: 20px;
+  width: 95%; max-width: 500px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.modal-header {
+  padding: 15px 20px;
+  background: #f8faff;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #eee;
+  position: relative;
+  justify-content: center;
+}
+
+/* Croix à GAUCHE et sans effet de rotation */
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 1.8rem;
+  color: #adb5bd;
+  cursor: pointer;
+  margin-left: 450px;
+  margin-right: 15px; /* Espace avec le titre */
+  transition: color 0.2s;
+  line-height: 1;
+}
+
+.close-btn:hover {
+  color: #ef4444; /* Juste le changement en rouge */
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #2c3e50;
+  font-weight: 700;
+  position: absolute;
+}
+
+.modal-body { padding: 25px; }
+
+.form-label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 600;
+  color: #34495e;
+  font-size: 0.95rem;
+}
+
+/* Alignement parfait de tous les types de champs */
+.form-input {
+  width: 100% !important; /* Force la largeur totale */
+  box-sizing: border-box !important; /* Empêche le débordement dù au padding */
+  padding: 10px 15px;
+  border: 2px solid #edf2f7;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  color: #2d3748;
+  transition: all 0.2s ease;
+  background-color: #fff;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+textarea.form-input {
+  resize: none;
+}
+
+.modal-footer {
+  padding: 20px; display: flex; justify-content: center; gap: 15px; border-top: 1px solid #eee;
+}
+
+.btn-save { background: #3498db; color: white; border: none; padding: 10px 25px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+.btn-cancel { background: #f4f7f6; color: #7f8c8d; border: none; padding: 10px 25px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+.btn-save:hover { background: #2980b9; }
+.btn-cancel:hover { background: #e2e8f0; }
+
+/* --- Conteneur Principal --- */
+.main-card {
+  background: white;
+  border-radius: 15px;
+  overflow: hidden; /* Pour que le header épouse les arrondis */
+  box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+  border: 1px solid #e0e6ed;
+}
+
+.card-header-table {
+  padding: 20px 25px;
+  background-color: #ffffff;
+  border-bottom: 2px solid #f8faff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-title-table {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #34495e;
+  margin: 0;
+}
+
+.badge-count {
+  background: #f1f2f6;
+  color: #57606f;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* --- Amélioration des lignes --- */
+.table tbody tr:hover {
+  background-color: #f6feff;
+  transition: background 0.2s;
+}
+
+.period-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  color: #2d3436;
+}
+
+.period-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px; /* <--- C'est ici que tu règles l'espace (ex: 12px) */
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.date-separator {
+  font-size: 0.95rem;
+  color: #adb5bd; /* Couleur grise discrète pour la flèche */
+}
+
+.date-text {
+  white-space: nowrap; /* Empêche la date de revenir à la ligne */
+}
+
+/* --- Style des Badges Statut avec point --- */
+.dot {
+  font-size: 0.5rem;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.status-annulee { background-color: #fff5f5; color: #ff6b6b; }
+
+/* Ajustement du badge-status existant */
+.badge-status {
+  text-transform: capitalize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+.btn-edit {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: transform 0.2s;
+  padding: 5px;
+}
+
+.btn-edit:hover {
+  transform: scale(1.2);
+}
+.pagination-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  border-top: 1px solid #eee;
+  margin-top: 5px; /* Pour bien coller au bas du tableau arrondi */
+  border-bottom-left-radius: 15px;
+  border-bottom-right-radius: 15px;
+}
+
+.pagination-info {
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.btn-page {
+  background: white;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #495057;
+}
+
+.btn-page:hover:not(:disabled) {
+  background: #d8dadc;
+  color: white;
+  border-color: #858788;
+}
+
+.btn-page:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.page-number {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #2c3e50;
+}
+

@@ -1,0 +1,98 @@
+<div class="container-fluid">
+  <h2 class="page-title">Membres de mon Équipe</h2>
+
+  <div class="action-bar-wrapper">
+    <div class="filter-group">
+      <div class="search-container">
+        <i class="fas fa-search search-icon"></i>
+        <input type="text" class="search-input" placeholder="Rechercher un membre..." [(ngModel)]="filterText" (input)="onSearchChange()">
+      </div>
+    </div>
+  </div>
+
+  <div class="table-container-wrapper">
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+        <tr>
+          <th>Membre</th>
+          <th>Poste</th>
+          <th>Matricule</th>
+          <th>Statut Aujourd'hui</th>
+          <th>Heure d'arrivée</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let membre of membresFiltres" [ngClass]="{
+            'border-left-present': membre.statutAujourdhui === 'PRESENT' || (membre.statutAujourdhui === 'EN_RETARD' && membre.heureArrivee !== '--:--'),
+            'border-left-absent': membre.statutAujourdhui === 'ABSENT',
+            'border-left-warning': membre.statutAujourdhui === 'EN_RETARD' && membre.heureArrivee === '--:--',
+            'border-left-info': membre.statutAujourdhui === 'EN_CONGE' || membre.statutAujourdhui === 'ABSENCE_JUSTIFIEE',
+            'border-left-success': membre.statutAujourdhui === 'PRESENT'
+          }">
+
+          <td class="text-start">
+            <div class="fw-bold">{{ membre.nomComplet }}</div>
+            <small class="text-muted">{{ membre.email }}</small>
+          </td>
+
+          <td><span class="badge-source">{{ membre.poste }}</span></td>
+
+          <td><code>{{ membre.matricule }}</code></td>
+
+          <td>
+          <span *ngIf="membre.statutAujourdhui === 'EN_RETARD' && membre.heureArrivee !== '--:--'"
+                class="status-badge bg-success-soft text-success">
+            <i class="fas fa-check-circle me-1"></i> PRÉSENT (RETARD)
+          </span>
+
+                    <span *ngIf="membre.statutAujourdhui === 'EN_RETARD' && membre.heureArrivee === '--:--'"
+                          class="status-badge bg-warning-soft">
+            EN RETARD
+          </span>
+
+                    <span *ngIf="membre.statutAujourdhui === 'EN_CONGE' || membre.statutAujourdhui === 'ABSENCE_JUSTIFIEE'"
+                          class="status-badge bg-info-soft">
+            <i class="fas fa-umbrella-beach me-1"></i> EN CONGÉ
+          </span>
+
+                    <ng-container *ngIf="membre.statutAujourdhui !== 'EN_RETARD' && membre.statutAujourdhui !== 'EN_CONGE' && membre.statutAujourdhui !== 'ABSENCE_JUSTIFIEE'">
+            <span class="status-badge" [ngClass]="{
+                'bg-success-soft': membre.statutAujourdhui === 'PRESENT',
+                'bg-danger-soft': membre.statutAujourdhui === 'ABSENT'
+              }">
+                {{ membre.statutAujourdhui.replace('_', ' ') }}
+            </span>
+            </ng-container>
+          </td>
+
+          <td>
+            <i class="far fa-clock text-muted me-1"></i>
+            <strong>{{ formaterHeure(membre.heureArrivee) }}</strong>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+
+      <div *ngIf="membresFiltres.length === 0" class="alert-warning text-center rounded-3 mt-3">
+        Aucun membre trouvé.
+      </div>
+    </div>
+    <div class="pagination-container" *ngIf="totalPages > 1">
+      <div class="pagination-info">
+        Affichage de <b>{{ membresFiltres.length }}</b> sur <b>{{ allFilteredMembres.length }}</b> membres
+      </div>
+      <div class="pagination-controls">
+        <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)" class="btn-page">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <span class="page-number">Page {{ currentPage }} sur {{ totalPages }}</span>
+
+        <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)" class="btn-page">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

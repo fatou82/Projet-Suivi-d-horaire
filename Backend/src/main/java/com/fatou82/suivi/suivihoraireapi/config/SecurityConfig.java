@@ -158,7 +158,41 @@ public class SecurityConfig {
                         // 7. Autorise tous les employés connectés (ADMIN, RH, MANAGER, EMPLOYE) à pointer
                         .requestMatchers("/api/pointages/**").authenticated()
 
-                         // Règle par défaut (Toutes les autres requêtes sur des chemins non spécifiés)
+                        // 🎯 RÈGLES POUR LES CONGÉS
+
+                        // 1. Soumettre une demande : N'importe quel employé connecté
+                        .requestMatchers(HttpMethod.POST, "/api/demandes-conge").authenticated()
+
+                        // 2. Valider une demande : Uniquement Admin ou RH
+                        .requestMatchers(HttpMethod.POST, "/api/demandes-conge/{id}/valider-rh")
+                        .hasAnyRole("RESSOURCE_HUMAINE")
+
+                        // 3. Valider par le Manager : Uniquement Admin ou Manager
+                        .requestMatchers(HttpMethod.POST, "/api/demandes-conge/{id}/valider-manager")
+                        .hasAnyRole("MANAGER")
+
+                        // 4. Rejeter une demande : Uniquement Admin ou RH
+                        .requestMatchers(HttpMethod.POST, "/api/demandes-conge/{id}/refuser")
+                        .hasAnyRole("ADMINISTRATEUR", "RESSOURCE_HUMAINE")
+
+                        // 5. Voir ses propres demandes : Authentifié
+                        .requestMatchers(HttpMethod.GET, "/api/demandes-conge/mon-historique/{employeId}").authenticated()
+
+                        // 🎯 RÈGLES POUR LE RH
+                        .requestMatchers(HttpMethod.GET, "/api/rh/types-conges").authenticated()
+                        .requestMatchers("/api/rh/**")
+                        .hasAnyRole("RESSOURCE_HUMAINE", "MANAGER", "EMPLOYE")
+                        .requestMatchers("/api/rh/rapport/**").hasRole("RESSOURCE_HUMAINE")
+
+                        // 🎯 RÈGLES POUR LE MANAGER
+                        .requestMatchers("/api/manager/**")
+                        .hasAnyRole("MANAGER")
+
+                        //🎯 RÈGLES POUR LE DASHBOARD
+                        .requestMatchers(HttpMethod.GET, "/api/stats/admin").hasRole("ADMINISTRATEUR") // Ajoute cette ligne précise
+                        .requestMatchers(HttpMethod.GET, "/api/stats/**").authenticated()
+
+                        // Règle par défaut (Toutes les autres requêtes sur des chemins non spécifiés)
                         .anyRequest().authenticated()
                 )
                 
@@ -183,6 +217,9 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(List.of("http://localhost:4200")); // Ton front Angular
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Cache-Control"));
+
+        configuration.setExposedHeaders(List.of("Content-Disposition"));
+
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

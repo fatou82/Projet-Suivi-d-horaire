@@ -1,8 +1,12 @@
 package com.fatou82.suivi.suivihoraireapi.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.envers.Audited;
+
+import java.util.Set;
 
 @Entity
 @Audited
@@ -15,5 +19,9 @@ public class TypeConge {
     private Long id;
 
     private String nom;
-    private Integer joursAlloues;   
+    private Integer maxJoursParTypeConge;
+
+    @OneToMany(mappedBy = "typeConge")
+    @JsonIgnore
+    private Set<DemandeConge> demandes;
 }

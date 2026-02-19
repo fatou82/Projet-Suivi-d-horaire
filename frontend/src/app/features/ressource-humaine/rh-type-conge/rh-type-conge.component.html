@@ -1,0 +1,97 @@
+<div class="container-fluid p-4">
+  <h2 class="page-title">Gestion des Types de Congés</h2>
+
+  <div class="action-bar">
+    <div class="search-container">
+      <i class="fas fa-search search-icon"></i>
+      <input type="text" class="search-input" placeholder="Rechercher un type (Maladie, RTT...)"
+             [(ngModel)]="searchTerm" (input)="applyFilters()">
+    </div>
+    <button class="btn-add" (click)="toggleForm()">
+      <i class="fas fa-plus"></i> Nouveau Type
+    </button>
+  </div>
+
+  <div class="table-responsive shadow-sm">
+    <table class="table w-100 align-middle">
+      <thead>
+      <tr>
+        <th class="text-center">Désignation du congé</th>
+        <th class="text-center">Plafond autorisé (Jours)</th>
+        <th class="text-center">Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let t of typesPagines">
+        <td class="text-center fw-bold">{{ t.nom }}</td>
+
+        <td class="text-center">
+          <span class="badge" [ngClass]="t.maxJoursParTypeConge ? 'bg-info-light text-info' : 'bg-secondary-light text-secondary'">
+            {{ t.maxJoursParTypeConge ? t.maxJoursParTypeConge + ' jours max' : 'Sans limite' }}
+          </span>
+        </td>
+
+        <td class="text-center">
+          <div class="action-container">
+            <button class="action-icon edit-btn" (click)="editType(t)" title="Modifier">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button class="action-icon delete-btn" (click)="deleteType(t.id)" title="Supprimer">
+              <i class="fas fa-trash-alt"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+      <tr *ngIf="filteredTypes.length === 0">
+        <td colspan="3" class="text-center p-5 text-muted">Aucun type de congé trouvé.</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination-container" *ngIf="totalPages > 1">
+    <div class="pagination-info">
+      Affichage de <b>{{ typesPagines.length }}</b> sur <b>{{ filteredTypes.length }}</b> types de congés
+    </div>
+    <div class="pagination-controls">
+      <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)" class="btn-page">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+
+      <span class="page-number">Page {{ currentPage }} / {{ totalPages }}</span>
+
+      <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)" class="btn-page">
+         <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showForm">
+  <div class="modal-card shadow-lg">
+    <div class="modal-header">
+      <h3>
+        <i class="fas fa-umbrella-beach"></i>
+        {{ isEditMode ? 'Modifier le Type' : 'Créer un Type' }}
+      </h3>
+      <button class="close-btn" (click)="toggleForm()">×</button>
+    </div>
+
+    <form (ngSubmit)="saveType()" class="modal-body">
+      <div class="form-group-full">
+        <label class="form-label">Désignation du congé</label>
+        <input type="text" class="form-input" [(ngModel)]="currentType.nom" name="nom" placeholder="Ex: Congé Exceptionnel" required>
+      </div>
+
+      <div class="form-group-full mt-3">
+        <label class="form-label">Limite maximale de jours (par demande)</label>
+        <input type="number" class="form-input" [(ngModel)]="currentType.maxJoursParTypeConge" name="maxJours" placeholder="Ex: 3">
+        <p class="small text-muted mt-2">Laissez vide ou 0 pour ne pas imposer de plafond spécifique.</p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="toggleForm()">Annuler</button>
+        <button type="submit" class="btn-save">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,3 +1,25 @@
+<div class="alert-section mb-4" *ngIf="dateFiltre === aujourdhui()">
+
+  <div *ngIf="estAbsent()" class="alert alert-danger shadow-sm">
+    <i class="fas fa-exclamation-triangle me-2"></i>
+    <strong> Alerte Absence :</strong> La limite de {{ regles.seuilAbsence }} est dépassée.
+  </div>
+
+  <div *ngIf="!estAbsent() && estEnRetard()" class="alert alert-warning shadow-sm">
+    <i class="fas fa-clock me-2"></i>
+    <strong> Attention :</strong> Vous êtes en retard (Seuil : {{ regles.seuilRetard }}).
+  </div>
+
+  <div *ngIf="!isPauseDisponible() && !estAbsent()" class="alert-pause-info">
+    <i class="fas fa-coffee"></i>
+    <span>
+    <strong>Info Pause :</strong> Le pointage de pause est verrouillé
+    (Plage autorisée : {{ regles.pauseDebutAutorise }} - {{ regles.pauseFinAutorise }}).
+  </span>
+  </div>
+
+</div>
+
 <div class="container-fluid">
   <h1 class="page-title">Gestion du Temps de Travail</h1>
 
@@ -7,7 +29,7 @@
       <div class="filter-group">
         <div class="search-container">
           <i class="fas fa-calendar-alt search-icon"></i>
-          <input type="date" class="search-input" [(ngModel)]="dateFiltre" (change)="filtrerParDate()">
+          <input type="date" class="search-input" [(ngModel)]="dateFiltre" (ngModelChange)="filtrerParDate()">
         </div>
         <button class="btn-all" (click)="chargerTout()">
           <i class="fas fa-list-ul"></i> TOUT
@@ -17,38 +39,59 @@
 
     <div class="action-group-buttons-right">
       <button (click)="fairePointer('ENTREE')"
-              [disabled]="estDejaPointe('ENTREE')"
+              [disabled]="estDejaPointe('ENTREE') || estAbsent()"
               class="btn-add btn-success-custom"
-              [ngClass]="{'btn-disabled': estDejaPointe('ENTREE')}">
+              [ngClass]="{'btn-disabled': estDejaPointe('ENTREE') || estAbsent()}">
         <i class="fas fa-sign-in-alt"></i> ARRIVÉE
       </button>
 
       <button (click)="fairePointer('DEBUT_PAUSE')"
-              [disabled]="estDejaPointe('DEBUT_PAUSE')"
+              [disabled]="estDejaPointe('DEBUT_PAUSE') || estAbsent() || !isPauseDisponible()"
               class="btn-add btn-warning-custom"
-              [ngClass]="{'btn-disabled': estDejaPointe('DEBUT_PAUSE')}">
+              [ngClass]="{'btn-disabled': estDejaPointe('DEBUT_PAUSE') || estAbsent() || !isPauseDisponible()}">
         <i class="fas fa-pause"></i> PAUSE
       </button>
 
       <button (click)="fairePointer('FIN_PAUSE')"
-              [disabled]="estDejaPointe('FIN_PAUSE')"
+              [disabled]="estDejaPointe('FIN_PAUSE') || estAbsent() || !isPauseDisponible()"
               class="btn-add btn-info-custom"
-              [ngClass]="{'btn-disabled': estDejaPointe('FIN_PAUSE')}">
+              [ngClass]="{'btn-disabled': estDejaPointe('FIN_PAUSE') || estAbsent() || !isPauseDisponible()}">
         <i class="fas fa-play"></i> REPRISE
       </button>
 
       <button (click)="fairePointer('SORTIE')"
-              [disabled]="estDejaPointe('SORTIE')"
+              [disabled]="estDejaPointe('SORTIE') || estAbsent()"
               class="btn-add btn-danger-custom"
-              [ngClass]="{'btn-disabled': estDejaPointe('SORTIE')}">
+              [ngClass]="{'btn-disabled': estDejaPointe('SORTIE') || estAbsent()}">
         <i class="fas fa-sign-out-alt"></i> DÉPART
       </button>
     </div>
   </div>
 
+  <div class="stats-strip shadow-sm mb-4">
+    <div class="stat-columns">
+      <div class="stat-box">
+        <span class="stat-label">Horaire Prévu</span>
+        <span class="stat-value">{{ regles.debut }} - {{ regles.fin }}</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Seuil Retard</span>
+        <span class="stat-value text-danger-custom">{{ regles.seuilRetard }}</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Travaillé (Jour)</span>
+        <span class="stat-value text-primary-custom">{{ formaterDuree(totalHeuresJour) }}</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Heures Supp.</span>
+        <span class="stat-value text-success-custom">+{{ formaterDuree(heuresSup) }}</span>
+      </div>
+    </div>
+  </div>
+
   <div class="table-container-wrapper">
     <div class="table-responsive shadow-sm">
-      <table class="table">
+      <table class="table" *ngIf="pointagesAffiches.length > 0">
         <thead>
         <tr>
           <th>DATE & HEURE</th>
@@ -58,23 +101,55 @@
         </tr>
         </thead>
         <tbody>
-        <tr *ngFor="let p of pointagesAffiches">
+        <tr *ngFor="let p of pointagesPagines">
           <td class="fw-bold">{{ p.heurePointage | date:'dd/MM/yyyy HH:mm:ss' }}</td>
           <td>
-              <span [ngClass]="{
-                'status-badge bg-success-soft': p.typePointage === 'ENTREE',
-                'status-badge bg-warning-soft': p.typePointage === 'DEBUT_PAUSE',
-                'status-badge bg-info-soft': p.typePointage === 'FIN_PAUSE',
-                'status-badge bg-danger-soft': p.typePointage === 'SORTIE'
-              }">
-                {{ p.typePointage }}
-              </span>
+            <span [ngClass]="{
+              'status-badge bg-success-soft': p.typePointage === 'ENTREE',
+              'status-badge bg-warning-soft': p.typePointage === 'DEBUT_PAUSE',
+              'status-badge bg-info-soft': p.typePointage === 'FIN_PAUSE',
+              'status-badge bg-danger-soft': p.typePointage === 'SORTIE'
+            }">
+              {{ p.typePointage }}
+            </span>
           </td>
-          <td class="text-secondary fw-medium">{{ p.dureeTotale ? (p.dureeTotale | number:'1.2-2') + ' h' : '--' }}</td>
+          <td class="text-secondary fw-medium">
+            {{ formaterDuree(p.dureeTotale) }}
+          </td>
           <td><span class="badge-source"><i class="fas fa-laptop"></i> {{ p.source }}</span></td>
         </tr>
         </tbody>
       </table>
+
+      <div *ngIf="pointagesAffiches.length === 0" class="text-center py-5 bg-white rounded shadow-sm">
+        <div class="empty-state" style="text-align: center">
+          <p class="text-muted fw-bold" *ngIf="dateFiltre === aujourdhui()">
+            Vous n'avez pas encore pointé aujourd'hui.
+          </p>
+          <p class="text-muted" *ngIf="dateFiltre !== aujourdhui() && dateFiltre !== ''">
+            Aucun pointage trouvé pour le {{ dateFiltre | date:'dd/MM/yyyy' }}.
+          </p>
+          <p class="text-muted" *ngIf="dateFiltre === ''">
+            Aucun historique disponible.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="pagination-container" *ngIf="totalPages > 1">
+      <div class="pagination-info">
+        Affichage de <b>{{ pointagesPagines.length }}</b> sur <b>{{ pointagesAffiches.length }}</b> pointages
+      </div>
+      <div class="pagination-controls">
+        <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)" class="btn-page">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <span class="page-number">Page {{ currentPage }} / {{ totalPages }}</span>
+
+        <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)" class="btn-page">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
     </div>
   </div>
 </div>

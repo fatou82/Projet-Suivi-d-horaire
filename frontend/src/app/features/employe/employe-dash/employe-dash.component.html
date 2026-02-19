@@ -11,6 +11,10 @@
       <i class="fas fa-clock icon"></i>
       <span class="nav-text" *ngIf="!isSidebarCollapsed">Pointer & Historique</span>
     </a>
+    <a routerLink="/employe-dash/demandeConge" routerLinkActive="active" class="menu-item">
+      <i class="fas fa-calendar-check"></i>
+      <span class="nav-text" *ngIf="!isSidebarCollapsed" >Mes Congés</span>
+    </a>
   </nav>
 </aside>
 
@@ -20,6 +24,12 @@
         <h1>Espace Personnel</h1>
       </div>
       <div class="user-actions">
+        <button *ngIf="getBackRoute()"
+                class="btn-switch back-admin"
+                (click)="goBackToAdmin()">
+          <i class="fa-solid fa-arrow-left-rotate"></i>
+          <span class="switch-label">Retour {{ getBackRoute()?.label }}</span>
+        </button>
         <button class="btn-icon" (click)="toggleProfileModal('infos')">
           <i class="fa-solid fa-circle-user"></i>
         </button>

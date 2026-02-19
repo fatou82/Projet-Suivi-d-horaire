@@ -26,8 +26,28 @@ public abstract class EmployeMapper {
     @Mapping(target = "roleNames",
             expression = "java(employe.getRoles().stream().map(r -> r.getNom().name()).collect(java.util.stream.Collectors.toList()))")
     @Mapping(target = "motDePasse", ignore = true)
+
+    // Mapping pour le manager
+    @Mapping(target = "managerIds",
+            expression = "java(employe.getManagers() != null ? employe.getManagers().stream().map(m -> m.getId()).collect(java.util.stream.Collectors.toList()) : java.util.Collections.emptyList())")
+    @Mapping(target = "managerNoms",
+            expression = "java(employe.getManagers() != null ? employe.getManagers().stream().map(m -> m.getPrenom() + ' ' + m.getNom()).collect(java.util.stream.Collectors.toList()) : java.util.Collections.emptyList())")
+
+    // Mapping pour les subordonnés
+    @Mapping(target = "nbMembres", expression = "java(employe.getSubordonnes() != null ? employe.getSubordonnes().size() : 0)")
+    @Mapping(target = "nomsMembres", expression = "java(employe.getSubordonnes() != null ? employe.getSubordonnes().stream().map(s -> s.getPrenom() + ' ' + s.getNom()).collect(java.util.stream.Collectors.toList()) : java.util.Collections.emptyList())")
     public abstract EmployeDTO toDto(Employe employe);
-    
+
+    @Mapping(target = "roles", ignore = true)
+    @Mapping(target = "poste", ignore = true)
+    @Mapping(target = "demandesConge", ignore = true)
+    @Mapping(target = "absences", ignore = true)
+    @Mapping(target = "pointages", ignore = true)
+    @Mapping(target = "auditLogs", ignore = true)
+    @Mapping(target = "congeEffectifs", ignore = true)
+    @Mapping(target = "managers", ignore = true)
+    @Mapping(target = "subordonnes", ignore = true)
+
     // Conversion DTO vers Entité (utilise automatiquement mapRolesToEntity)
     public abstract Employe toEntity(EmployeDTO employeDTO);
     

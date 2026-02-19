@@ -1,0 +1,128 @@
+<div class="container-fluid">
+  <div class="action-bar">
+    <h2 class="page-title"><i class="fas fa-umbrella-beach me-2"></i> Mes Congées</h2>
+    <button class="btn-add" (click)="showForm = true">
+      <i class="fas fa-plus-circle"></i> Nouvelle Demande
+    </button>
+  </div>
+
+  <div *ngIf="showForm" class="modal-overlay">
+    <div class="modal-card animate__animated animate__zoomIn">
+      <div class="modal-header">
+        <h3 class="modal-title" style="text-align: center">
+          <i class="fas" [ngClass]="isEditMode ? 'fa-edit' : 'fa-paper-plane'"></i>
+          {{ isEditMode ? ' Modifier ma demande' : ' Soumettre une demande' }}
+        </h3>
+        <button class="close-btn" (click)="annulerSaisie()">&times;</button>
+      </div>
+
+      <form (ngSubmit)="soumettreDemande()">
+        <div class="modal-body">
+          <div class="form-grou p mb-3">
+            <label class="form-label">Type de congé</label>
+            <select class="form-input" [(ngModel)]="nouvelleDemande.typeCongeId" name="typeConge" required>
+              <option [ngValue]="null" disabled>Sélectionnez un type...</option>
+              <option *ngFor="let t of typesConges" [ngValue]="t.id">
+                {{ t.nom }} (Max: {{ t.maxJoursParTypeConge }} jours)
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group mb-3">
+            <label class="form-label">Date de début</label>
+            <input type="date" class="form-input" [(ngModel)]="nouvelleDemande.dateDebut" name="debut" required>
+          </div>
+
+          <div class="form-group mb-3">
+            <label class="form-label">Date de fin</label>
+            <input type="date" class="form-input" [(ngModel)]="nouvelleDemande.dateFin" name="fin" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Motif du congé</label>
+            <textarea
+              class="form-input"
+              placeholder="Expliquez brièvement le motif..."
+              [ngClass]="{'is-invalid': !nouvelleDemande.motif && f.submitted}"
+              [(ngModel)]="nouvelleDemande.motif"
+              name="motif"
+              required>
+            </textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+<!--          <button class="close-btn" (click)="annulerSaisie()">&times;</button>-->
+          <button type="button" class="btn-cancel" (click)="annulerSaisie()">Annuler</button>
+          <button type="submit" class="btn-save">Envoyer la demande</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+      <tr>
+        <th>Date Demande</th>
+        <th>Période de Congé</th>
+        <th>Type</th>
+        <th>Motif</th>
+        <th>Statut</th>
+        <th>Action</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let d of demandesPaginees">
+        <td>{{ d.dateDemande | date:'dd/MM/yyyy' }}</td>
+        <td>
+          <div class="period-container">
+            <span class="date-text">Du {{ d.dateDebut | date:'dd/MM'}}</span>
+            <span class="date-text">au {{ d.dateFin | date:'dd/MM/yyyy' }}</span>
+          </div>
+        </td>
+        <td><span class="badge-abrev">{{ d.typeConge?.nom }}</span></td>
+        <td class="text-truncate" style="max-width: 200px;" [title]="d.motif">
+          {{ d.motif || '--' }}
+        </td>
+        <td>
+              <span class="badge-status" [ngClass]="{
+                'status-en-attente': d.statut === 'EN_ATTENTE',
+                'status-approuve': d.statut === 'APPROUVE_PAR_MANAGER',
+                'status-validee': d.statut === 'VALIDEE',
+                'status-refusee': d.statut === 'REFUSEE',
+                'status-annulee': d.statut === 'ANNULEE'
+              }">
+                {{ d.statut.replace('_', ' ') }}
+              </span>
+        </td>
+        <td>
+          <button *ngIf="d.statut === 'EN_ATTENTE'"
+                  class="btn-edit"
+                  (click)="preparerModification(d)"
+                  title="Modifier la demande">
+            <i class="fas fa-edit text-primary"></i>
+          </button>
+          <span *ngIf="d.statut !== 'EN_ATTENTE'" class="text-muted small">Non modifiable</span>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination-container" *ngIf="totalPages > 1">
+    <div class="pagination-info">
+      Affichage de <b>{{ demandesPaginees.length }}</b> demande sur <b>{{ demandes.length }}</b>
+    </div>
+    <div class="pagination-controls">
+      <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)" class="btn-page">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+
+      <span class="page-number">Page {{ currentPage }} sur {{ totalPages }}</span>
+
+      <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)" class="btn-page">
+         <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+</div>

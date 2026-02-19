@@ -36,7 +36,7 @@
       </tr>
       </thead>
       <tbody>
-      <tr *ngFor="let emp of filteredEmployes" [ngClass]="{'row-inactive': !emp.actif}">
+      <tr *ngFor="let emp of currentTableData" [ngClass]="{'row-inactive': !emp.actif}">
         <td class="fw-bold">{{ emp.matricule }}</td>
         <td>{{ emp.nom }} {{ emp.prenom }}</td>
         <td>{{ emp.email }}</td>
@@ -84,6 +84,22 @@
       </tbody>
     </table>
   </div>
+  <div class="pagination-container" *ngIf="totalPages > 1">
+    <div class="pagination-info">
+      Affichage de <b>{{ currentTableData.length }}</b> sur <b>{{ filteredEmployes.length }}</b> employés
+    </div>
+    <div class="pagination-controls">
+      <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)" class="btn-page">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+
+      <span class="page-number">Page {{ currentPage }} / {{ totalPages }}</span>
+
+      <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)" class="btn-page">
+         <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+  </div>
 </div>
 
 <div class="modal-overlay" *ngIf="showForm">
@@ -114,9 +130,12 @@
           <input type="email" class="form-input" [(ngModel)]="currentEmployee.email" name="email">
         </div>
         <div class="form-group-half">
-          <label class="form-label">Date d'embauche</label>
-          <input type="date" class="form-input" [(ngModel)]="currentEmployee.dateEmbauche" name="dateEmbauche">
-        </div>
+        <label class="form-label">Numéro de téléphone</label>
+        <input type="text" class="form-input"
+               [(ngModel)]="currentEmployee.numero"
+               name="numero"
+               placeholder="Ex: 00223XXXXXXXX">
+      </div>
       </div>
 
       <div class="form-row">

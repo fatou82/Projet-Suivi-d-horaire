@@ -14,6 +14,9 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./edit-profil.component.css']
 })
 export class ProfileEditComponent implements OnInit {
+  showOldPassword = false;
+  showNewPassword = false;
+  showConfirmPassword = false;
   // C'est ICI qu'on définit les propriétés pour le parent
   @Input() isVisible: boolean = false;
   @Input() initialTab: 'infos' | 'password' = 'infos';
@@ -39,10 +42,12 @@ export class ProfileEditComponent implements OnInit {
       // Champs modifiables
       nom: ['', Validators.required],
       prenom: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
       adresse: [''],
+      numero: [''],
+
 
       // Nouveaux champs en lecture seule (on ne met pas de validateurs car ils ne changeront pas)
+      email: [{value:'', disabled: true}],
       matricule: [{value: '', disabled: true}],
       dateEmbauche: [{value: '', disabled: true}],
       soldeConge: [{value: '', disabled: true}],
@@ -64,6 +69,7 @@ export class ProfileEditComponent implements OnInit {
           prenom: user.prenom,
           email: user.email,
           adresse: user.adresse,
+          numero: user.numero,
           matricule: user.matricule,
           dateEmbauche: user.dateEmbauche,
           soldeConge: user.soldeConge,
@@ -94,8 +100,9 @@ export class ProfileEditComponent implements OnInit {
     const profileData = {
       nom: this.profileForm.value.nom,
       prenom: this.profileForm.value.prenom,
-      email: this.profileForm.value.email,
-      adresse: this.profileForm.value.adresse
+      adresse: this.profileForm.value.adresse,
+      numero: this.profileForm.value.numero
+
     };
 
     this.employeService.updateSelf(profileData).subscribe({

@@ -163,3 +163,167 @@
 .bg-danger-soft  { background-color: #fff0f0; color: #e74c3c; }
 
 .badge-source { color: #95a5a6; font-size: 0.85rem; }
+
+/* Conteneur global des contrôles */
+.main-controls-wrapper {
+  display: flex;
+  flex-direction: column; /* Empile les lignes : Filtres -> Carte -> Boutons */
+}
+
+.filter-row {
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* Le bandeau de stats qui fait la transition */
+.stats-strip {
+  background: white;
+  border-radius: 15px;
+  padding: 20px;
+  border: 1px solid #eef2f7;
+}
+
+.stat-columns {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.stat-box {
+  text-align: center;
+  flex: 1;
+  position: relative;
+}
+
+/* Ajoute une petite ligne de séparation entre les stats sauf la dernière */
+.stat-box:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 20%;
+  height: 60%;
+  width: 1px;
+  background: #e2e8f0;
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 5px;
+}
+
+.stat-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+/* Couleurs spécifiques */
+.text-danger-custom { color: #ef4444; }
+.text-primary-custom { color: #3b82f6; }
+.text-success-custom { color: #10b981; }
+
+/* On garde tes boutons existants mais on s'assure qu'ils sont bien alignés */
+.action-group-buttons-right {
+  display: flex;
+  gap: 12px;
+}
+
+/* Animation pour attirer l'attention sur le retard */
+.animate-pulse {
+  animation: pulse-red 2s infinite;
+}
+
+@keyframes pulse-red {
+  0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4); }
+  70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+}
+
+.alert-warning {
+  background-color: #fff3cd;
+  border-left: 5px solid #ffc107;
+  padding: 10px 5px;
+  color: #856404;
+}
+
+.alert-danger {
+  background-color: #f8d7da;
+  border-left: 5px solid #dc3545;
+  padding: 10px 5px;
+  color: #721c24;
+}
+
+/* Style pour le message d'info pause */
+.alert-pause-info {
+  background-color: #e1ecf8; /* Bleu très clair */
+  border-left: 5px solid #3498db; /* Barre bleue sur le côté */
+  color: #2c3e50;
+  padding: 12px 20px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  margin-top: 15px;
+}
+
+/* Optionnel : Icône de tasse de café */
+.alert-pause-info i {
+  color: #3498db;
+  font-size: 1.2rem;
+}
+
+.pagination-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  border-top: 1px solid #eee;
+  margin-top: 5px; /* Pour bien coller au bas du tableau arrondi */
+  border-bottom-left-radius: 15px;
+  border-bottom-right-radius: 15px;
+}
+
+.pagination-info {
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.btn-page {
+  background: white;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #495057;
+}
+
+.btn-page:hover:not(:disabled) {
+  background: #d8dadc;
+  color: white;
+  border-color: #858788;
+}
+
+.btn-page:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.page-number {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #2c3e50;
+}
+

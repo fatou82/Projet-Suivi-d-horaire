@@ -29,6 +29,7 @@ public class EmployeService {
     private final AuditLogService auditLogService;
     private final ConfigurationService configurationService;
     private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
     /**
      * Assigne le préfixe du rôle (ex: ADMINISTRATEUR -> AD).
      */
@@ -67,32 +68,40 @@ public class EmployeService {
      * Logique de génération du matricule : [ROLE]-[POSTE]-[NUM]
      */
     private String generateMatricule(Employe employe) {
-        // 1. Définir l'abréviation du poste (lue de l'entité Poste)
         String posteAbrev = employe.getPoste().getAbreviation().toUpperCase();
-
-        // 2. Définir le préfixe du rôle
         String rolePrefix = getRolePrefix(employe.getRoles());
+        String numPadded;
 
-        // 3. Trouver le numéro séquentiel
-        Optional<Employe> lastEmploye = employeRepository.findTopByPoste_IdOrderByIdDesc(employe.getPoste().getId());
+        // 1. Si l'employé a déjà un matricule, on essaie de garder son numéro séquentiel
+        if (employe.getMatricule() != null && !employe.getMatricule().isBlank()) {
+            try {
+                // On récupère juste la partie numérique (les 4 derniers chiffres)
+                String lastMatricule = employe.getMatricule();
+                numPadded = lastMatricule.substring(lastMatricule.lastIndexOf('-') + 1);
+            } catch (Exception e) {
+                numPadded = generateNewSequentialNumber(employe.getPoste().getId());
+            }
+        } else {
+            // 2. Si c'est un nouvel employé, on génère un nouveau numéro
+            numPadded = generateNewSequentialNumber(employe.getPoste().getId());
+        }
+
+        return rolePrefix + "-" + posteAbrev + "-" + numPadded;
+    }
+
+    // Méthode utilitaire pour isoler la création du numéro
+    private String generateNewSequentialNumber(Long posteId) {
+        Optional<Employe> lastEmploye = employeRepository.findTopByPoste_IdOrderByIdDesc(posteId);
         int sequentialNumber = 1;
 
         if (lastEmploye.isPresent() && lastEmploye.get().getMatricule() != null) {
             String lastMatricule = lastEmploye.get().getMatricule();
-            // On extrait la partie numérique après le dernier tiret '-'
             try {
                 String numPart = lastMatricule.substring(lastMatricule.lastIndexOf('-') + 1);
                 sequentialNumber = Integer.parseInt(numPart) + 1;
-            } catch (Exception ignored) {
-                // En cas d'erreur de parsing, on recommence à 1
-            }
+            } catch (Exception ignored) {}
         }
-
-        // Formatage du numéro sur 4 chiffres (ex: 1 -> "0001")
-        String numPadded = String.format("%04d", sequentialNumber);
-
-        // 4. Construction du matricule final
-        return rolePrefix + "-" + posteAbrev + "-" + numPadded;
+        return String.format("%04d", sequentialNumber);
     }
 
     // =========================================================================
@@ -137,8 +146,6 @@ public class EmployeService {
 
         // 6. SAUVEGARDE
         Employe saved = employeRepository.save(newEmploye);
-        System.out.println("Nombre de rôles APRES save : " + saved.getRoles().size()); // Log 4
-        System.out.println("--- FIN SAUVEGARDE ---");
 
         return saved;
     }
@@ -153,12 +160,15 @@ public class EmployeService {
         e.setNom(req.getNom());
         e.setPrenom(req.getPrenom());
         e.setEmail(req.getEmail());
+        String passwordEnClair;
         if (req.getMotDePasse() == null || req.getMotDePasse().isBlank()) {
-            e.setMotDePasse("Pass123!"); // mon mot de passe par défaut
+            passwordEnClair = "Pass123!"; // Ton mot de passe par défaut
         } else {
-            e.setMotDePasse(req.getMotDePasse());
+            passwordEnClair = req.getMotDePasse();
         }
+        e.setMotDePasse(passwordEnClair);
         e.setAdresse(req.getAdresse());
+        e.setNumero(req.getNumero());
 
         // 1. Parse dateEmbauche (supporte dd/MM/yyyy et ISO yyyy-MM-dd)
         if (req.getDateEmbauche() != null && !req.getDateEmbauche().isBlank()) {
@@ -204,8 +214,16 @@ public class EmployeService {
             e.setRoles(Collections.singleton(defaultRole));
         }
 
+        Employe saved = createNewEmploye(e);
+
+        try {
+            emailService.envoyerEmailBienvenue(saved.getEmail(), saved.getPrenom(), passwordEnClair);
+        } catch (Exception ex) {
+            // On log l'erreur mais on ne bloque pas la création de l'employé
+            System.err.println("Erreur d'envoi d'email de bienvenue : " + ex.getMessage());
+        }
         // Appel de la méthode qui gère l'encodage du mdp, le matricule et l'enregistrement
-        return createNewEmploye(e);
+        return saved;
     }
     /**
      * Crée un nouvel employé pour l'auto-enregistrement (rôle forcé à EMPLOYE).
@@ -217,6 +235,7 @@ public class EmployeService {
         e.setEmail(req.getEmail());
         e.setMotDePasse(req.getMotDePasse());
         e.setAdresse(req.getAdresse());
+        e.setNumero(req.getNumero());
 
         // ... (votre logique de parsing de date, identique à createNewEmployeFromRegister)
 
@@ -290,7 +309,11 @@ public class EmployeService {
         Employe existingEmploye = employeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Employe", "id", id.toString()));
 
-        // Mise à jour des rôles (Crucial pour la modale)
+        // --- LOGIQUE DE DÉTECTION DE CHANGEMENT POUR MATRICULE ---
+        String oldPrefix = getRolePrefix(existingEmploye.getRoles());
+        Long oldPosteId = existingEmploye.getPoste() != null ? existingEmploye.getPoste().getId() : null;
+
+        // 1. Mise à jour des rôles
         if (updateReq.getRoleNames() != null) {
             Set<Role> newRoles = new HashSet<>();
             for (String rName : updateReq.getRoleNames()) {
@@ -301,18 +324,30 @@ public class EmployeService {
             existingEmploye.setRoles(newRoles);
         }
 
-        // Autres mises à jour
-        existingEmploye.setNom(updateReq.getNom());
-        existingEmploye.setPrenom(updateReq.getPrenom());
-        existingEmploye.setEmail(updateReq.getEmail());
-        existingEmploye.setAdresse(updateReq.getAdresse());
-        existingEmploye.setActif(updateReq.getActif()); // Utilise le getter de ton DTO
-
+        // 2. Mise à jour du poste
         if (updateReq.getPoste() != null && !updateReq.getPoste().isBlank()) {
             Poste p = posteRepository.findByNom(updateReq.getPoste())
                     .orElseThrow(() -> new RuntimeException("Poste introuvable: " + updateReq.getPoste()));
             existingEmploye.setPoste(p);
         }
+
+        // 3. RE-GÉNÉRATION DU MATRICULE SI BESOIN
+        String newPrefix = getRolePrefix(existingEmploye.getRoles());
+        Long newPosteId = existingEmploye.getPoste().getId();
+
+        if (!oldPrefix.equals(newPrefix) || !Objects.equals(oldPosteId, newPosteId)) {
+            // Si le préfixe du rôle a changé (ex: EP -> RH)
+            // OU si le poste a changé (ex: DEV -> COMPTA)
+            existingEmploye.setMatricule(generateMatricule(existingEmploye));
+        }
+        // -------------------------------------------------------
+
+        existingEmploye.setNom(updateReq.getNom());
+        existingEmploye.setPrenom(updateReq.getPrenom());
+        existingEmploye.setEmail(updateReq.getEmail());
+        existingEmploye.setAdresse(updateReq.getAdresse());
+        existingEmploye.setNumero(updateReq.getNumero());
+        existingEmploye.setActif(updateReq.getActif());
 
         return employeRepository.save(existingEmploye);
     }
@@ -336,6 +371,7 @@ public class EmployeService {
         existingEmploye.setNom(updateReq.getNom());
         existingEmploye.setPrenom(updateReq.getPrenom()); 
         existingEmploye.setAdresse(updateReq.getAdresse());
+        existingEmploye.setNumero(updateReq.getNumero());
 
         // 3. Traitement de l'Email avec Vérification d'Unicité
         if (updateReq.getEmail() != null && !updateReq.getEmail().isBlank()) {

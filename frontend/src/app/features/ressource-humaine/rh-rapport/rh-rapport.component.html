@@ -1,0 +1,30 @@
+<div class="rapport-container">
+  <div class="header-section">
+    <h2><i class="fas fa-file-invoice-dollar"></i> Export pour la Comptabilité</h2>
+    <p>Générez les récapitulatifs de présence pour le calcul des salaires.</p>
+  </div>
+
+  <div class="export-card">
+    <div class="date-selection">
+      <div class="input-group">
+        <label>Date de début</label>
+        <input type="date" [(ngModel)]="dateDebut" class="form-control">
+      </div>
+      <div class="input-group">
+        <label>Date de fin</label>
+        <input type="date" [(ngModel)]="dateFin" class="form-control">
+      </div>
+    </div>
+
+    <div class="action-buttons">
+      <button (click)="onDownload('excel')" [disabled]="isDownloading" class="btn btn-excel">
+        <i class="fas fa-file-excel"></i> Télécharger Excel
+      </button>
+      <button (click)="onDownload('pdf')" [disabled]="isDownloading" class="btn btn-pdf">
+        <i class="fas fa-file-pdf"></i> Télécharger PDF
+      </button>
+    </div>
+
+    <div *ngIf="isDownloading" class="loader">Génération en cours...</div>
+  </div>
+</div>

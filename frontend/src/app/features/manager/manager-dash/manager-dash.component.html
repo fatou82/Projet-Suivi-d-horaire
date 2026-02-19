@@ -1,1 +1,54 @@
-<p>manager-dash works!</p>
+<div class="admin-layout">
+  <aside class="sidebar" [class.collapsed]="isSidebarCollapsed">
+    <div class="sidebar-header">
+      <button class="hamburger" (click)="toggleSidebar()">☰</button>
+    </div>
+    <nav class="sidebar-nav">
+      <a routerLink="/manager-dash/dashboard" routerLinkActive="active">
+        <i class="fas fa-chart-line icon"></i>
+        <span class="nav-text" *ngIf="!isSidebarCollapsed">Dasboard</span>
+      </a>
+      <a routerLink="/manager-dash/demandeCongesMn" routerLinkActive="active">
+        <i class="fas fa-clipboard-check icon"></i>
+        <span class="nav-text" *ngIf="!isSidebarCollapsed">Validation Congés</span>
+      </a>
+      <a routerLink="/manager-dash/dashEquipe" routerLinkActive="active">
+        <i class="fas fa-address-book icon"></i>
+        <span class="nav-text" *ngIf="!isSidebarCollapsed">Membres Équipe</span>
+      </a>
+      <a routerLink="/manager-dash/gestionEquipe" routerLinkActive="active">
+        <i class="fas fa-bell icon"></i>
+        <span class="nav-text" *ngIf="!isSidebarCollapsed">Journal & Alertes</span>
+      </a>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <header class="top-navbar">
+      <div class="page-title">
+        <h1>Espace Manager</h1>
+      </div>
+      <div class="user-actions">
+        <button *ngIf="canSwitchView()" class="btn-switch" (click)="switchToEmployeeView()">
+          <i class="fa-solid fa-repeat"></i>
+          <span class="switch-label">Vue Employé</span>
+        </button>
+        <button class="btn-icon" (click)="toggleProfileModal('infos')">
+          <i class="fa-solid fa-circle-user"></i>
+        </button>
+        <button class="btn-icon" (click)="toggleProfileModal('password')">
+          <i class="fa-solid fa-key"></i>
+        </button>
+        <button class="btn-icon logout" (click)="logout()">
+          <i class="fa-solid fa-circle-xmark"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="dashboard-body">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>
+
+<app-edit-profil [isVisible]="isProfileOpen" [initialTab]="activeTab" (closeRequested)="isProfileOpen = false"></app-edit-profil>

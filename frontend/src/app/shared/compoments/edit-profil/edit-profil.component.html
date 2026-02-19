@@ -19,17 +19,18 @@
           <input formControlName="prenom" type="text">
         </div>
         <div class="form-group">
-          <label>Email</label>
-          <input formControlName="email" type="email">
-        </div>
-        <div class="form-group">
           <label>Adresse</label>
           <input formControlName="adresse" type="text">
         </div>
-        <!--<div class="form-group">
+        <div class="form-group">
           <label>Numéro</label>
           <input formControlName="numero" type="text">
-        </div>-->
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input formControlName="email" type="email" readonly class="readonly-input">
+        </div>
+
         <div class="form-group">
           <label>Matricule</label>
           <input formControlName="matricule" type="text" readonly class="readonly-input">
@@ -64,15 +65,32 @@
       <div class="section-container password-box" *ngIf="initialTab === 'password'">
         <div class="form-group">
           <label>Ancien mot de passe</label>
-          <input formControlName="oldPassword" type="password">
+          <div class="password-input-wrapper">
+            <input formControlName="oldPassword" [type]="showOldPassword ? 'text' : 'password'">
+            <i class="fa-solid"
+               [ngClass]="showOldPassword ? 'fa-eye-slash' : 'fa-eye'"
+               (click)="showOldPassword = !showOldPassword"></i>
+          </div>
         </div>
+
         <div class="form-group">
           <label>Nouveau mot de passe</label>
-          <input formControlName="newPassword" type="password">
+          <div class="password-input-wrapper">
+            <input formControlName="newPassword" [type]="showNewPassword ? 'text' : 'password'">
+            <i class="fa-solid"
+               [ngClass]="showNewPassword ? 'fa-eye-slash' : 'fa-eye'"
+               (click)="showNewPassword = !showNewPassword"></i>
+          </div>
         </div>
+
         <div class="form-group">
           <label>Confirmé</label>
-          <input formControlName="confirmPassword" type="password">
+          <div class="password-input-wrapper">
+            <input formControlName="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'">
+            <i class="fa-solid"
+               [ngClass]="showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'"
+               (click)="showConfirmPassword = !showConfirmPassword"></i>
+          </div>
         </div>
 
         <div class="actions">

@@ -1,5 +1,6 @@
 package com.fatou82.suivi.suivihoraireapi.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
@@ -25,6 +26,7 @@ public class Employe {
 
     private String nom;
     private String prenom;
+    private String numero;
 
     @Column(nullable =  false, unique = true)
     private String email;
@@ -41,6 +43,7 @@ public class Employe {
     private Integer soldeConge;
     private String adresse;
     private Boolean actif = true;
+    private String nomEquipe;
 
     // Relation MANY-TO-MANY (Employe <-> Role)
     @ManyToMany(fetch = FetchType.EAGER) // Charger les rôles immédiatement pour la sécurité
@@ -61,12 +64,14 @@ public class Employe {
     // Relation avec DemandeConge (1 Employe peut 'faire' plusieurs DemandeConge)
     @OneToMany(mappedBy = "demandeur", fetch = FetchType.LAZY)
     @lombok.ToString.Exclude
+    @JsonIgnore
     private Set<DemandeConge> demandesConge;
 
     // Relation avec Absence (1 Employe 'possede' plusieurs Absence)
     @OneToMany(mappedBy = "employe", fetch = FetchType.LAZY)
     @lombok.ToString.Exclude
-    private Set<Absence> absences;
+    @JsonIgnore
+    private Set<Alerte> absences;
 
     // Relation avec Pointage (1 Employe 'effectue' plusieurs Pointage)
     @OneToMany(mappedBy = "employe", fetch = FetchType.LAZY)
@@ -78,11 +83,29 @@ public class Employe {
     @NotAudited
     @OneToMany(mappedBy = "employe", fetch = FetchType.LAZY)
     @lombok.ToString.Exclude
+    @JsonIgnore
     private Set<AuditLog> auditLogs;
 
     // Relation avec CongeEffectif (1 Employe 'avoir' plusieurs CongeEffectif)
     @OneToMany(mappedBy = "employe", fetch = FetchType.LAZY)
     @lombok.ToString.Exclude
+    @JsonIgnore
     private Set<CongeEffectif> congeEffectifs;
+
+    // Relation avec Manager (Many-to-One)
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "hierarchie_equipes",
+            joinColumns = @JoinColumn(name = "subordonne_id"),
+            inverseJoinColumns = @JoinColumn(name = "manager_id")
+    )
+    @lombok.ToString.Exclude
+    @JsonIgnore
+    private Set<Employe> managers = new HashSet<>(); // Plusieurs supérieurs possibles
+
+    @ManyToMany(mappedBy = "managers", fetch = FetchType.LAZY)
+    @lombok.ToString.Exclude
+    @JsonIgnore
+    private Set<Employe> subordonnes = new HashSet<>();
 
 }

@@ -17,6 +17,8 @@ import { PosteService } from '../../../core/services/poste/poste.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GererEmployesComponent implements OnInit {
+  currentPage: number = 1;
+  itemsPerPage: number = 10;
 
   private platformId = inject(PLATFORM_ID);
 
@@ -65,6 +67,7 @@ export class GererEmployesComponent implements OnInit {
       this.currentEmployee = {
         roleNames: ['EMPLOYE'],
         posteNom: '',
+        numero:'00000000',
         actif: true,
         dateEmbauche: new Date().toISOString().split('T')[0]
       };
@@ -88,6 +91,7 @@ export class GererEmployesComponent implements OnInit {
   loadEmployees() {
     this.employeService.getAllEmployes().subscribe({
       next: (data) => {
+        console.log("DONNEES RECUES DU SERVEUR :", data);
         this.employes = data.map(emp => ({
           ...emp,
           isOpened: false,
@@ -132,10 +136,12 @@ export class GererEmployesComponent implements OnInit {
       // On copie les noms des rôles pour que la modale les utilise
       roleNames: emp.roleNames ? [...emp.roleNames] : [],
       posteNom: emp.posteNom,
-      actif: emp.actif
+      actif: emp.actif,
+      numero: emp.numero
     };
     this.showForm = true;
     this.cdr.detectChanges();
+
   }
 
   // Gère la sauvegarde (création ou modification)
@@ -153,6 +159,7 @@ export class GererEmployesComponent implements OnInit {
       email: this.currentEmployee.email,
       adresse: this.currentEmployee.adresse,
       poste: this.currentEmployee.posteNom,
+      numero: this.currentEmployee.numero,
       roleNames: this.currentEmployee.roleNames,
       actif: isActif,
       dateEmbauche: this.currentEmployee.dateEmbauche || new Date().toISOString().split('T')[0]
@@ -234,12 +241,10 @@ export class GererEmployesComponent implements OnInit {
   get filteredEmployes() {
     let list = this.employes;
 
-    // 1. Filtre de statut (Actif vs Tous)
     if (!this.showInactive) {
       list = list.filter(emp => emp.actif === true);
     }
 
-    // 2. Filtre de recherche textuelle
     if (this.searchTerm.trim()) {
       const term = this.searchTerm.toLowerCase();
       list = list.filter(emp =>
@@ -253,12 +258,14 @@ export class GererEmployesComponent implements OnInit {
 
   // Optionnel : Forcer la détection lors de la saisie
   onSearchChange() {
+    this.currentPage = 1;
     this.cdr.detectChanges();
   }
 
   // Filtrer les inactifs
   toggleInactiveFilter() {
     this.showInactive = !this.showInactive;
+    this.currentPage = 1; // Reset page
     this.cdr.detectChanges();
   }
 
@@ -272,6 +279,24 @@ export class GererEmployesComponent implements OnInit {
         },
         error: (err) => alert("Erreur : " + err.error.message)
       });
+    }
+  }
+
+  get currentTableData() {
+    const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+    return this.filteredEmployes.slice(startIndex, startIndex + this.itemsPerPage);
+  }
+
+  // 3. Calcul du nombre total de pages
+  get totalPages(): number {
+    return Math.ceil(this.filteredEmployes.length / this.itemsPerPage);
+  }
+
+  // 4. Navigation
+  goToPage(page: number): void {
+    if (page >= 1 && page <= this.totalPages) {
+      this.currentPage = page;
+      this.cdr.detectChanges();
     }
   }
 

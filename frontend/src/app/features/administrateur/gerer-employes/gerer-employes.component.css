@@ -211,3 +211,54 @@
 .row-inactive td {
   color: #95a5a6;
 }
+
+.pagination-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 25px;
+  background: white;
+  border-top: 1px solid #f1f1f1;
+  border-bottom-left-radius: 15px;
+  border-bottom-right-radius: 15px;
+  margin-top: -10px; /* Colle au tableau shadow-sm */
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-page {
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid #dcdfe6;
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #606266;
+  transition: all 0.2s;
+}
+
+.btn-page:hover:not(:disabled) {
+  border-color: #3498db;
+  color: #3498db;
+  background-color: #f5f7fa;
+}
+
+.btn-page:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.page-number {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #2c3e50;
+}
+.pagination-info{
+  font-size: 0.85rem;
+  color: #6c757d;
+}

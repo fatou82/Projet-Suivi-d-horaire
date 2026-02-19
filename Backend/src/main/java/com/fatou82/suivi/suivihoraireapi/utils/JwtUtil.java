@@ -29,10 +29,10 @@ public class JwtUtil {
     /**
      * Génère un token JWT pour l'utilisateur.
      */
-    public String generateToken(UserDetails userDetails, List<String> roles) {
+    public String generateToken(UserDetails userDetails, List<String> roles, Long employeId) { // Ajoute employeId ici
         Map<String, Object> claims = new HashMap<>();
-        // Ajout des rôles dans le corps du token (Claims)
         claims.put("roles", roles);
+        claims.put("employeId", employeId); // <--- On ajoute l'ID dans le token ici
         return createToken(claims, userDetails.getUsername());
     }
 

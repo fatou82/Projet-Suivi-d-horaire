@@ -24,8 +24,11 @@ public class Pointage {
     private PointageType typePointage; // Enum (ENTREE, DEBUT_PAUSE, FIN_PAUSE, SORTIE)
     
     private Float dureeTotale; 
-    private String source; 
+    private String source;
+    private Float heuresSupplementaires = 0.0f;
 
+    @Column(name = "en_retard")
+    private boolean enRetard = false;
     // Relation 'effectue' avec Employe
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "employe_id", nullable = false)

@@ -134,3 +134,28 @@
 .dashboard-body {
   padding: 30px;
 }
+
+.btn-switch.back-admin {
+  background-color: #27ae60; /* Un vert élégant pour le retour */
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-switch.back-admin:hover {
+  background-color: #2ecc71;
+  transform: scale(1.05);
+}
+
+@media (max-width: 768px) {
+  .switch-label {
+    display: none;
+  }
+}

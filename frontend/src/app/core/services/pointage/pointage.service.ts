@@ -28,4 +28,13 @@ export class PointageService {
 
     return this.http.get<any[]>(`${this.apiUrl}/mon-historique`, { params });
   }
+
+  // Méthode pour récupérer les règles de pointage GET /regles
+  getRegles(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/regles`);
+  }
+
+  getMaSituationActuelle(employeId: number): Observable<any> {
+    return this.http.get(`${this.apiUrl}/mon-alerte-actuelle/${employeId}`);
+  }
 }

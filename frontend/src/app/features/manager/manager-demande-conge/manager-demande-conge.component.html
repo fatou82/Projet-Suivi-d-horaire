@@ -1,0 +1,92 @@
+<div class="container-fluid">
+  <h2 class="page-title">Validation Équipe : Avis Manager</h2>
+
+  <div class="action-bar-wrapper">
+    <div class="filter-group">
+      <div class="search-container">
+        <i class="fas fa-search search-icon"></i>
+        <input type="text" class="search-input" placeholder="Rechercher un membre..." [(ngModel)]="searchTerm" (input)="applyFilters()">
+      </div>
+    </div>
+
+    <div class="status-filters">
+      <button class="btn-all" [class.active]="filterStatus === 'TOUT'" (click)="setFilter('TOUT')">Toutes</button>
+      <div class="action-group-buttons-right">
+        <button class="filter-pill warning" [class.active]="filterStatus === 'EN_ATTENTE'" (click)="setFilter('EN_ATTENTE')">À Valider</button>
+        <button class="filter-pill success" [class.active]="filterStatus === 'APPROUVE_PAR_MANAGER'" (click)="setFilter('APPROUVE_PAR_MANAGER')">Approuvées</button>
+        <button class="filter-pill danger" [class.active]="filterStatus === 'REFUSEE'" (click)="setFilter('REFUSEE')">Refusées</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-container-wrapper">
+    <div class="table-responsive shadow-sm">
+      <table class="table w-100 align-middle">
+        <thead>
+        <tr>
+          <th style="width: 20%;">Membre</th>
+          <th style="width: 35%;">Type & Motif</th>
+          <th style="width: 15%;" class="text-center">Période</th>
+          <th style="width: 15%;" class="text-center">Statut</th>
+          <th style="width: 15%;" class="text-center">Action Manager</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let d of filteredDemandes">
+          <td>
+            <div class="fw-bold text-dark">{{ d.employeNomComplet }}</div>
+          </td>
+          <td>
+            <span class="badge-abrev">{{ d.typeCongeNom }}</span>
+            <div class="motif-text-container">
+              <span class="small text-muted italic" [title]="d.motif">"{{ d.motif }}"</span>
+            </div>
+          </td>
+          <td class="text-center">
+            <div class="small fw-medium">Du {{ d.dateDebut | date:'dd/MM/yyyy' }}</div>
+            <div class="small fw-medium">au {{ d.dateFin | date:'dd/MM/yyyy' }}</div>
+          </td>
+          <td class="text-center">
+            <span class="status-badge" [ngClass]="{
+              'bg-warning-soft': d.statut === 'EN_ATTENTE',
+              'bg-success-soft': d.statut === 'APPROUVE_PAR_MANAGER' || d.statut === 'VALIDEE',
+              'bg-danger-soft': d.statut === 'REFUSEE' || d.statut === 'ANNULEE'
+            }">{{ d.statut }}</span>
+          </td>
+          <td class="text-center">
+            <div class="action-container justify-content-center" *ngIf="d.statut === 'EN_ATTENTE'">
+              <button class="action-icon check-btn" (click)="approuver(d.id)" title="Donner avis favorable">
+                <i class="fas fa-thumbs-up"></i>
+              </button>
+              <button class="action-icon delete-btn" (click)="refuser(d.id)" title="Refuser">
+                <i class="fas fa-thumbs-down"></i>
+              </button>
+            </div>
+            <span *ngIf="d.statut !== 'EN_ATTENTE'" class="text-muted small">
+              <i class="fas fa-lock me-1"></i> Traité
+            </span>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-container" *ngIf="totalPages > 1">
+      <div class="pagination-info">
+        Affichage de <b>{{ filteredDemandes.length }}</b> sur <b>{{ allFilteredDemandes.length }}</b> demandes
+      </div>
+      <div class="pagination-controls">
+        <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)" class="btn-page">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <span class="page-number">Page {{ currentPage }} sur {{ totalPages }}</span>
+
+        <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)" class="btn-page">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>

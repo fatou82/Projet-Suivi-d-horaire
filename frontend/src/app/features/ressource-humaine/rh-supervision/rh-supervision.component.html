@@ -1,0 +1,152 @@
+<div class="container-fluid">
+  <div class="header-main-container">
+    <h2 class="page-title">Supervision Globale des Alertes (RH)</h2>
+
+    <div class="header-actions-group">
+      <button class="btn-all btn-urgence" (click)="voirUrgences()">
+        <i class="fas fa-exclamation-triangle"></i> Urgences
+      </button>
+      <button class="btn-all btn-historique" (click)="chargerDonnees()">
+        <i class="fas fa-list"></i> Historique
+      </button>
+      <button class="btn-success-custom" (click)="executerScan()">
+        <i class="fas fa-sync-alt"></i> Actualisez
+      </button>
+    </div>
+  </div>
+
+  <div class="action-bar-wrapper mb-4">
+    <div class="filter-group">
+      <div class="search-container">
+        <span class="small fw-bold me-2">Employé:</span>
+        <select class="search-input" [(ngModel)]="employeSelectionneId" (change)="filtrer()">
+          <option [ngValue]="null">Tous les employés</option>
+          <option *ngFor="let emp of listeEmployes" [ngValue]="emp.id">
+            {{ emp.prenom }} {{ emp.nom }}
+          </option>
+        </select>
+      </div>
+
+      <div class="search-container">
+        <span class="small fw-bold me-2">Du:</span>
+        <input type="date" class="search-input" [(ngModel)]="dateDebut" (change)="filtrer()">
+      </div>
+
+      <div class="search-container">
+        <span class="small fw-bold me-2">Au:</span>
+        <input type="date" class="search-input" [(ngModel)]="dateFin" (change)="filtrer()">
+      </div>
+
+      <div class="search-container">
+        <select class="search-input" [(ngModel)]="typeFiltre" (change)="filtrer()">
+          <option value="">Tous les types</option>
+          <option value="RETARD">Retards</option>
+          <option value="ABSENCE_NON_JUSTIFIEE">Absences</option>
+          <option value="ABSENCE_JUSTIFIEE">Justifiées</option>
+        </select>
+      </div>
+
+      <button class="btn-all" (click)="resetFiltres()" style="background-color: #95a5a6; color: white; width: 40px;">
+        <i class="fas fa-undo"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="table-container-wrapper">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+        <tr>
+          <th>Employé</th>
+          <th>Département</th>
+          <th>Manager(s)</th>
+          <th>Date</th>
+          <th>Incident</th>
+          <th>Arbitrage / Statut</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let a of alertesPaginees" [ngClass]="{'border-left-danger': !a.estTraitee && a.type === 'ABSENCE_NON_JUSTIFIEE'}">
+          <td>
+            <div class="fw-bold">{{ a.employePrenom }} {{ a.employeNom }}</div>
+            <small class="text-muted">{{ a.employeMatricule }}</small>
+          </td>
+          <td><span class="badge-source">{{ a.employePoste }}</span></td>
+          <td><small class="text-muted">{{ a.nomManagers }}</small></td>
+          <td class="text-center">{{ a.dateAbsence | date:'dd/MM/yyyy' }}</td>
+          <td>
+  <span *ngIf="a.motifAutomatique?.includes('Congé')" class="status-badge bg-info-soft text-info">
+    <i class="fas fa-umbrella-beach me-1"></i> EN CONGÉ
+  </span>
+
+            <span *ngIf="a.type === 'RETARD' && a.heurePointageEffectif" class="status-badge bg-success-soft text-success">
+    <i class="fas fa-check-circle me-1"></i> PRÉSENT (RETARD)
+  </span>
+
+            <span *ngIf="a.type === 'RETARD' && !a.heurePointageEffectif" class="status-badge bg-warning-soft">
+    EN RETARD
+  </span>
+
+            <span *ngIf="a.type !== 'RETARD' && !a.motifAutomatique?.includes('Congé')"
+                  class="status-badge"
+                  [ngClass]="{
+          'bg-danger-soft': a.type === 'ABSENCE_NON_JUSTIFIEE',
+          'bg-success-soft': a.type === 'ABSENCE_JUSTIFIEE' || a.estTraitee
+        }">
+    {{ a.type.replace('_', ' ') }}
+  </span>
+
+            <div *ngIf="a.heurePointageEffectif" class="mt-1">
+              <span class="badge bg-light text-dark border small">Arrivé à : {{ a.heurePointageEffectif }}</span>
+            </div>
+          </td>
+
+          <td>
+            <div *ngIf="a.estTraitee || (a.type === 'RETARD' && a.heurePointageEffectif)">
+              <span *ngIf="a.estTraitee || (a.type === 'RETARD' && a.heurePointageEffectif)"
+                    class="text-success-custom fw-bold small">
+                    <i class="fas fa-check-double me-1"></i> TERMINÉ
+                  </span>
+              <br>
+              <small class="italic text-muted">{{ a.justificationManager || 'Présence confirmée' }}</small>
+            </div>
+
+            <div *ngIf="!a.estTraitee && !(a.type === 'RETARD' && a.heurePointageEffectif)">
+              <span *ngIf="a.nomManagers !== 'Non rattaché'" class="badge bg-warning text-dark animate-pulse">
+                En attente Manager
+              </span>
+
+              <button *ngIf="a.nomManagers === 'Non rattaché'"
+                      class="btn-arbitrer-rh"
+                      (click)="arbitrerAlerte(a)">
+                <i class="fas fa-gavel"></i>
+                <span>Arbitrer</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+      <div *ngIf="alertes.length === 0" class="alert-info text-center mt-3 p-4">
+        <i class="fas fa-search-minus fa-3x mb-3" style="opacity: 0.5;"></i>
+        <p class="mb-0">Aucune alerte trouvée pour cette période.</p>
+      </div>
+    </div>
+    <div class="pagination-container" *ngIf="totalPages > 1">
+      <div class="pagination-info">
+        Affichage de <b>{{ alertesPaginees.length }}</b> sur <b>{{ alertes.length }}</b> incidents détectés
+      </div>
+      <div class="pagination-controls">
+        <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)" class="btn-page">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <span class="page-number">Page {{ currentPage }} / {{ totalPages }}</span>
+
+        <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)" class="btn-page">
+           <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

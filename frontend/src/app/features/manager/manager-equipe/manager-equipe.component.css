@@ -1,0 +1,310 @@
+/* --- Conteneur Principal --- */
+.container-fluid {
+  padding: 30px;
+  background-color: #f4f7f6;
+  min-height: 100vh;
+}
+
+.page-title {
+  font-size: 2rem;
+  color: #2c3e50;
+  font-weight: 700;
+  margin-bottom: 35px;
+}
+
+/* --- Barre d'Action & Filtres --- */
+.action-bar-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  gap: 20px;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  background: white;
+  padding: 8px 15px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  border: 1px solid #e0e0e0;
+}
+
+.search-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  margin-right: 10px;
+  color: #3498db;
+}
+
+.search-input {
+  border: none;
+  font-weight: 600;
+  color: #2c3e50;
+  outline: none;
+  background: transparent;
+}
+
+.btn-all {
+  background-color: #2c3e50;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: 0.3s;
+  margin: 5px 15px;
+}
+
+.btn-all:hover {
+  background-color: #34495e;
+  transform: translateY(-1px);
+}
+
+/* --- Tableau Chic --- */
+.table-container-wrapper {
+  background: white;
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.action-bar-wrapper,
+.table-container-wrapper {
+  width: 100%;
+  max-width: 1200px; /* On fixe une largeur max pour éviter que ça s'étale trop */
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.table {
+  width: 100%;
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0 12px;
+}
+
+th, td {
+  text-align: center;
+  padding: 15px !important;
+  vertical-align: middle;
+}
+
+/* Largeurs suggérées */
+th:nth-child(1), td:nth-child(1) { width: 18%; padding-left: 20px !important; } /* Membre */
+th:nth-child(2), td:nth-child(2) { width: 12%; } /* Poste */
+th:nth-child(3), td:nth-child(3) { width: 10%; } /* Date */
+th:nth-child(4), td:nth-child(4) { width: 25%; } /* Type / Motif (On donne plus de place ici) */
+th:nth-child(5), td:nth-child(5) { width: 20%; } /* Justification */
+th:nth-child(6), td:nth-child(6) { width: 15%; } /* Action */
+
+.justification-cell {
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #7f8c8d;
+  font-style: italic;
+}
+
+/* Optionnel : Affiche le texte complet au survol */
+.justification-cell:hover {
+  white-space: normal;
+  overflow: visible;
+  position: relative;
+  background: #fff;
+  z-index: 10;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  padding: 5px;
+  border-radius: 4px;
+}
+
+.table thead th {
+  color: #7f8c8d;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  padding: 12px;
+  font-weight: 800;
+  border: none;
+  border-bottom: 2px solid #f8faff;
+}
+
+.table tbody tr {
+  background-color: white;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+  transition: all 0.3s ease;
+  border-radius: 10px;
+}
+
+.table tbody tr:hover {
+  transform: scale(1.005);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+.border-left-danger { border-left: 5px solid #e74c3c !important; }
+.border-left-warning { border-left: 5px solid #f39c12 !important; }
+.border-left-success { border-left: 5px solid #27ae60 !important; }
+
+.table td {
+  padding: 5px;
+  vertical-align: middle;
+  border: none;
+  background-color: #ffffff;
+}
+
+/* Ajoute ceci dans ton CSS pour stabiliser la dernière colonne */
+.table td:last-child {
+  min-width: 140px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 60px; /* Force une hauteur identique pour bouton et texte */
+}
+
+/* --- Badges Soft & Status --- */
+/* --- Badges Soft & Status (Force l'écrasement du noir) --- */
+.status-badge {
+  padding: 5px 12px;
+  border-radius: 10px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid transparent;
+}
+
+/* Force les couleurs même si Bootstrap essaie de mettre du noir */
+.status-badge.bg-danger-soft {
+  background-color: #fee2e2 !important;
+  color: #dc2626 !important;
+  border-color: #fecaca;
+}
+
+.status-badge.bg-warning-soft {
+  background-color: #fef3c7 !important;
+  color: #d97706 !important;
+  border-color: #fde68a;
+}
+
+.status-badge.bg-success-soft {
+  background-color: #dcfce7 !important;
+  color: #16a34a !important;
+  border-color: #bbf7d0;
+}
+
+/* Badge EN CONGÉ */
+.status-badge.bg-info-soft {
+  background-color: #e0f2fe !important;
+  color: #0369a1 !important;
+  border-color: #bae6fd;
+}
+
+/* --- Style "TERMINÉ" (Petit et discret) --- */
+.text-success-custom.small {
+  font-size: 0.65rem !important;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #16a34a !important;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.animate-pulse {
+  animation: pulse-warning 2s infinite;
+  font-size: 0.75rem;
+  padding: 6px 10px;
+}
+
+@keyframes pulse-warning {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(243, 156, 18, 0.4); }
+  70% { transform: scale(1.02); box-shadow: 0 0 0 6px rgba(243, 156, 18, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(243, 156, 18, 0); }
+}
+
+/* --- Boutons d'Action --- */
+.btn-success-custom {
+  background-color: #27ae60;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.btn-success-custom:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(39, 174, 96, 0.2);
+  cursor: pointer;
+}
+
+.text-success-custom {
+  color: #27ae60;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pagination-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  border-top: 1px solid #eee;
+  margin-top: 5px; /* Pour bien coller au bas du tableau arrondi */
+  border-bottom-left-radius: 15px;
+  border-bottom-right-radius: 15px;
+}
+
+
+.pagination-info {
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.btn-page {
+  background: white;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #495057;
+}
+
+.btn-page:hover:not(:disabled) {
+  background: #d8dadc;
+  color: white;
+  border-color: #858788;
+}
+
+.btn-page:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.page-number {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #2c3e50;
+}
+

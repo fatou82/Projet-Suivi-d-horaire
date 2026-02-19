@@ -35,7 +35,7 @@
       </tr>
       </thead>
       <tbody>
-      <tr *ngFor="let log of filteredLogs">
+      <tr *ngFor="let log of logsPagines">
         <td class="text-muted small">
           {{ log.dateAction | date:'dd/MM/yyyy HH:mm:ss' }}
         </td>
@@ -58,5 +58,21 @@
       </tr>
       </tbody>
     </table>
+  </div>
+  <div class="pagination-container" *ngIf="totalPages > 1">
+    <div class="pagination-info">
+      Traçabilité : <b>{{ logsPagines.length }}</b> actions sur <b>{{ filteredLogs.length }}</b> au total
+    </div>
+    <div class="pagination-controls">
+      <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)" class="btn-page">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+
+      <span class="page-number">Page {{ currentPage }} / {{ totalPages }}</span>
+
+      <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)" class="btn-page">
+         <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
   </div>
 </div>

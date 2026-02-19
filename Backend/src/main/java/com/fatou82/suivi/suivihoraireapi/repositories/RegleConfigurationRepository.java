@@ -7,4 +7,5 @@ import java.util.Optional;
 
 public interface RegleConfigurationRepository extends JpaRepository<RegleConfiguration, Long> {
     Optional<RegleConfiguration> findByNomCle(String nomCle);
+
 }

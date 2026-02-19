@@ -1,1 +1,66 @@
-<p>rh-dash works!</p>
+<div class="admin-layout">
+  <aside class="sidebar" [class.collapsed]="isSidebarCollapsed">
+    <div class="sidebar-header">
+      <button class="hamburger" (click)="toggleSidebar()">☰</button>
+    </div>
+    <nav class="sidebar-nav">
+      <a routerLink="/rh-dash/dashboard" routerLinkActive="active">
+        <i class="fas fa-chart-line icon"></i>
+        <span class="nav-text" *ngIf="!isSidebarCollapsed">Dashboard</span>
+      </a>
+      <a routerLink="/rh-dash/supervisionAlertes" routerLinkActive="active">
+        <i class="fas fa-bell icon"></i>
+        <span class="nav-text" *ngIf="!isSidebarCollapsed">Supervision Alertes</span>
+      </a>
+      <a routerLink="/rh-dash/demandeConges" routerLinkActive="active">
+        <i class="fas fa-calendar-check icon"></i>
+        <span class="nav-text" *ngIf="!isSidebarCollapsed">Demandes de Congés</span>
+      </a>
+      <a routerLink="/rh-dash/typesConge" routerLinkActive="active">
+        <i class="fas fa-list-ul icon"></i>
+        <span class="nav-text" *ngIf="!isSidebarCollapsed">Types de Congés</span>
+      </a>
+      <a routerLink="/rh-dash/statsConges" routerLinkActive="active">
+        <i class="fas fa-chart-pie icon"></i>
+        <span class="nav-text" *ngIf="!isSidebarCollapsed">Statistiques Congés</span>
+      </a>
+      <a routerLink="/rh-dash/gestionEquipes" routerLinkActive="active">
+        <i class="fas fa-users-viewfinder icon"></i>
+        <span class="nav-text" *ngIf="!isSidebarCollapsed">Gestion des Équipes</span>
+      </a>
+      <a routerLink="/rh-dash/rapportRh" routerLinkActive="active">
+        <i class="fas fa-file-export icon"></i>
+        <span class="nav-text" *ngIf="!isSidebarCollapsed">Rapports & Paie</span>
+      </a>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <header class="top-navbar">
+      <div class="page-title">
+        <h1>Espace Ressources Humaines</h1>
+      </div>
+      <div class="user-actions">
+        <button *ngIf="canSwitchView()" class="btn-switch" (click)="switchToEmployeeView()">
+          <i class="fa-solid fa-repeat"></i>
+          <span class="switch-label">Vue Employé</span>
+        </button>
+        <button class="btn-icon" (click)="toggleProfileModal('infos')">
+          <i class="fa-solid fa-circle-user"></i>
+        </button>
+        <button class="btn-icon" (click)="toggleProfileModal('password')">
+          <i class="fa-solid fa-key"></i>
+        </button>
+        <button class="btn-icon logout" (click)="logout()">
+          <i class="fa-solid fa-circle-xmark"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="dashboard-body">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>
+
+<app-edit-profil [isVisible]="isProfileOpen" [initialTab]="activeTab" (closeRequested)="isProfileOpen = false"></app-edit-profil>

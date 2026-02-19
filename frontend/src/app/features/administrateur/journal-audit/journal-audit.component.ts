@@ -21,6 +21,8 @@ export class JournalAuditComponent implements OnInit {
   filteredLogs: any[] = [];
   filterType: string = 'TOUT';
   searchTerm: string = '';
+  currentPage: number = 1;
+  itemsPerPage: number = 20;
 
   constructor(private auditService: AuditService) {}
 
@@ -33,16 +35,12 @@ export class JournalAuditComponent implements OnInit {
 
   applyFilter(type?: string) {
     if (type) this.filterType = type;
+    this.currentPage = 1; // Reset à la page 1 lors d'un filtrage
 
     this.filteredLogs = this.logs.filter(log => {
-      // 1. Filtre par catégorie (Boutons)
       let matchesType = true;
-
       if (this.filterType === 'ADMIN') {
-        // On inclut les Postes ET les configurations (RegleConfiguration)
-        // On vérifie aussi l'actionType pour être sûr de ne rien rater
-        matchesType =
-          log.entiteCible === 'Poste' ||
+        matchesType = log.entiteCible === 'Poste' ||
           log.entiteCible === 'RegleConfiguration' ||
           log.actionType.includes('CREATE') ||
           log.actionType.includes('UPDATE_CONFIGS');
@@ -50,15 +48,32 @@ export class JournalAuditComponent implements OnInit {
         matchesType = log.actionType.includes('ACTIVATE') || log.actionType.includes('DEACTIVATE');
       }
 
-      // 2. Filtre par recherche textuelle
       const term = this.searchTerm.toLowerCase();
-      const matchesSearch =
-        (log.acteur?.toLowerCase().includes(term)) ||
+      return matchesType && (
+        (log.employe?.nom?.toLowerCase().includes(term)) ||
         (log.actionType?.toLowerCase().includes(term)) ||
         (log.details?.toLowerCase().includes(term)) ||
-        (log.entiteCible?.toLowerCase().includes(term));
-
-      return matchesType && matchesSearch;
+        (log.entiteCible?.toLowerCase().includes(term))
+      );
     });
+  }
+
+
+  // 1. Découpage pour la vue
+  get logsPagines() {
+    const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+    return this.filteredLogs.slice(startIndex, startIndex + this.itemsPerPage);
+  }
+
+  // 2. Calcul du nombre de pages
+  get totalPages(): number {
+    return Math.ceil(this.filteredLogs.length / this.itemsPerPage);
+  }
+
+  // 3. Navigation
+  goToPage(page: number): void {
+    if (page >= 1 && page <= this.totalPages) {
+      this.currentPage = page;
+    }
   }
 }

@@ -23,7 +23,7 @@
       </tr>
       </thead>
       <tbody>
-      <tr *ngFor="let p of filteredPostes">
+      <tr *ngFor="let p of postesPagines">
         <td><span class="badge-abrev">{{ p.abreviation }}</span></td>
         <td class="fw-bold">{{ p.nom }}</td>
         <td class="text-muted small">{{ p.description || 'Aucune description' }}</td>
@@ -40,6 +40,22 @@
       </tr>
       </tbody>
     </table>
+  </div>
+  <div class="pagination-container" *ngIf="totalPages > 1">
+    <div class="pagination-info">
+      Affichage de <b>{{ postesPagines.length }}</b> sur <b>{{ filteredPostes.length }}</b> postes enregistrés
+    </div>
+    <div class="pagination-controls">
+      <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)" class="btn-page">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+
+      <span class="page-number">Page {{ currentPage }} / {{ totalPages }}</span>
+
+      <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)" class="btn-page">
+         <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
   </div>
 </div>
 

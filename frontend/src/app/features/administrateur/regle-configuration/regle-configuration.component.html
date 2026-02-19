@@ -13,17 +13,17 @@
       <div class="card-body">
         <div class="form-group" *ngFor="let config of getConfigsByGroup(['HORAIRE', 'HEURE_LIMITE_ABSENCE'])">
           <label>{{ config.description }}</label>
-
           <div class="input-group" *ngIf="config.nomCle === 'HORAIRE_DUREE_JOURNALIERE'; else timeInputTemplate">
             <input type="number" class="form-control" [(ngModel)]="config.valeur">
             <span class="input-group-text">h</span>
           </div>
-
           <ng-template #timeInputTemplate>
             <input type="time" class="form-control" [(ngModel)]="config.valeur">
           </ng-template>
         </div>
-      </div> </div> <div class="settings-card">
+      </div>
+    </div>
+    <div class="settings-card">
     <div class="card-header">
       <i class="fas fa-user-clock"></i>
       <h3>Seuils & Tolérances</h3>
@@ -42,6 +42,19 @@
 
     <div class="settings-card">
       <div class="card-header">
+        <i class="fas fa-coffee"></i>
+        <h3>Plage de Pause</h3>
+      </div>
+      <div class="card-body">
+        <div class="form-group" *ngFor="let config of getConfigsByGroup(['PAUSE'])">
+          <label>{{ config.description }}</label>
+          <input type="time" class="form-control" [(ngModel)]="config.valeur">
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <div class="card-header">
         <i class="fas fa-calendar-alt"></i>
         <h3>Gestion des Congés</h3>
       </div>
@@ -52,6 +65,76 @@
         </div>
       </div>
     </div>
+
+    <div class="settings-card holidays-section">
+      <div class="card-header">
+        <i class="fas fa-calendar-check"></i>
+        <h3>Gestion des Jours Fériés</h3>
+      </div>
+      <div class="card-body">
+        <div class="form-group">
+          <label>Sélectionner une date à ajouter</label>
+          <div class="input-group">
+            <input type="date" class="form-control" [(ngModel)]="selectedHolidayDate">
+            <button class="btn-add-icon" (click)="addHoliday()" [disabled]="!selectedHolidayDate">
+              <i class="fas fa-plus"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="holidays-display-area mt-3">
+          <div *ngIf="getHolidaysList().length === 0" class="no-data-msg">
+            <i class="fas fa-info-circle"></i> Aucune date configurée.
+          </div>
+
+          <div class="holiday-list-grid">
+            <div class="holiday-chip" *ngFor="let dateStr of getHolidaysList()">
+              <span class="chip-date">{{ dateStr }}</span>
+              <button class="btn-remove" (click)="removeHoliday(dateStr)">&times;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-card weekly-schedule">
+      <div class="card-header">
+        <i class="fas fa-calendar-week"></i>
+        <h3>Semaine de Travail</h3>
+      </div>
+      <div class="card-body">
+        <div class="schedule-grid">
+          <div class="day-column" *ngFor="let day of weekDays">
+            <div class="day-header">
+              <span class="day-name">{{ day | slice:0:3 }}</span> <select class="status-select" [(ngModel)]="getConfigByExactKey(day + '_ACTIF').valeur">
+              <option value="true">ON</option>
+              <option value="false">OFF</option>
+            </select>
+            </div>
+
+            <div class="day-inputs" *ngIf="getConfigByExactKey(day + '_ACTIF').valeur === 'true'; else dayOffTemplate">
+              <div class="input-stack">
+                <label>Début</label>
+                <input type="time" [(ngModel)]="getConfigByExactKey(day + '_DEBUT').valeur">
+              </div>
+              <div class="input-stack">
+                <label>Fin</label>
+                <input type="time" [(ngModel)]="getConfigByExactKey(day + '_FIN').valeur">
+              </div>
+            </div>
+
+            <ng-template #dayOffTemplate>
+              <div class="day-off-msg">
+                <i class="fas fa-bed"></i>
+                <span>Repos</span>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
   </div> <div class="footer-actions">
   <button class="btn-save" (click)="saveAllConfigs()">
     <i class="fas fa-save"></i> Enregistrer les modifications

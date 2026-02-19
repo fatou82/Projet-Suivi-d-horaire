@@ -19,14 +19,39 @@ export class LoginComponent {
   constructor(private authService: AuthService, private router: Router) {}
 
   onLogin() {
+    // Validation côté client (évite l'appel API si vide)
+    if (!this.loginData.email || !this.loginData.motDePasse) {
+      alert('Veuillez saisir votre email et votre mot de passe.');
+      return;
+    }
+
     this.authService.login(this.loginData).subscribe({
       next: (response) => {
         this.authService.saveToken(response.token);
-        this.authService.saveUserRoles(response.roles); // On stocke les rôles pour plus tard
-
+        this.authService.saveUserRoles(response.roles);
         this.redirectUserBasedOnRole(response.roles);
       },
-      error: (err) => alert('Erreur : ' + err.error.message)
+      error: (err) => {
+        console.error('Détails erreur:', err);
+
+        // --- LOGIQUE DE FILTRAGE DU MESSAGE ---
+        let messageAffiche = "Une erreur est survenue lors de la connexion.";
+
+        // Si c'est une erreur de validation Spring (comme sur votre image)
+        if (err.status === 400 || err.error?.message?.includes('Validation failed')) {
+          messageAffiche = "Mot de passe requis.";
+        }
+        // Si les identifiants sont incorrects (généralement 401 ou 403)
+        else if (err.status === 401 || err.status === 403) {
+          messageAffiche = "Email ou mot de passe incorrect.";
+        }
+        // Sinon, on affiche le message du serveur s'il est simple
+        else if (err.error && typeof err.error.message === 'string') {
+          messageAffiche = err.error.message;
+        }
+
+        alert(messageAffiche);
+      }
     });
   }
 

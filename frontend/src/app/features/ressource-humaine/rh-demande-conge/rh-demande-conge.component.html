@@ -1,0 +1,183 @@
+<div class="container-fluid">
+  <h2 class="page-title">Validation des Demandes de Congés</h2>
+
+  <div class="action-bar-wrapper">
+    <div class="filter-group">
+      <div class="search-container">
+        <i class="fas fa-search search-icon"></i>
+        <input type="text" class="search-input" placeholder="Rechercher un employé..."
+               [(ngModel)]="searchTerm" (input)="applyFilters()">
+      </div>
+
+      <button class="btn-saisie ms-2" (click)="openSaisieModal()">
+        <i class="fas fa-plus-circle"></i> Saisie
+      </button>
+
+      <button class="btn-all ms-auto" (click)="executerNettoyage()" style="background-color: #e67e22; color: white;">
+        <i class="fas fa-broom"></i> Nettoyage
+      </button>
+    </div>
+
+    <div class="status-filters">
+      <button class="btn-all" [class.active]="filterStatus === 'TOUT'" (click)="setFilter('TOUT')">
+        <i class="fas fa-list"></i> Toutes
+      </button>
+      <div class="action-group-buttons-right">
+        <button class="filter-pill warning" [class.active]="filterStatus === 'APPROUVE_PAR_MANAGER'" (click)="setFilter('APPROUVE_PAR_MANAGER')">À Valider RH</button>
+        <button class="filter-pill success" [class.active]="filterStatus === 'VALIDEE'" (click)="setFilter('VALIDEE')">Validées</button>
+        <button class="filter-pill danger" [class.active]="filterStatus === 'REFUSEE'" (click)="setFilter('REFUSEE')">Refusées</button>
+        <button class="filter-pill secondary" [class.active]="filterStatus === 'ANNULEE'" (click)="setFilter('ANNULEE')">Annulées</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-container-wrapper">
+    <div class="table-responsive shadow-sm">
+      <table class="table w-100 align-middle">
+        <thead>
+        <tr>
+          <th>Employé</th>
+          <th>Type & Motif</th>
+          <th>Période</th>
+          <th class="text-center">Solde Actuel</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let d of demandesPaginees">
+          <td>
+            <div class="fw-bold text-dark">{{ d.demandeur?.prenom }} {{ d.demandeur?.nom }}</div>
+            <small class="text-muted">{{ d.demandeur?.poste?.nom || 'Sans poste' }}</small>
+          </td>
+
+          <td>
+            <span class="badge-abrev">{{ d.typeConge?.nom }}</span>
+            <div class="small text-muted mt-1 italic">"{{ d.motif }}"</div>
+          </td>
+
+          <td>
+            <div class="small">Du <b>{{ d.dateDebut | date:'dd/MM/yyyy' }}</b></div>
+            <div class="small">Au <b>{{ d.dateFin | date:'dd/MM/yyyy' }}</b></div>
+          </td>
+
+          <td class="text-center">
+            <div class="d-flex flex-column align-items-center">
+                  <span class="badge" [ngClass]="d.demandeur?.soldeConge <= 0 ? 'bg-danger-soft' : 'bg-info-soft'" style="min-width: 60px;">
+                    {{ d.demandeur?.soldeConge || 0 }} j
+                  </span>
+              <small class="text-muted mt-1" style="font-size: 0.7rem;">restants</small>
+            </div>
+          </td>
+
+          <td>
+                <span class="status-badge" [ngClass]="{
+                  'bg-success-soft': d.statut === 'VALIDEE',
+                  'bg-danger-soft': d.statut === 'REFUSEE' || d.statut === 'ANNULEE',
+                  'bg-warning-soft': d.statut === 'APPROUVE_PAR_MANAGER',
+                  'bg-secondary-soft': d.statut === 'EN_ATTENTE'
+                }">{{ d.statut.replace('_', ' ') }}</span>
+            <div *ngIf="d.demandeur?.managers?.length === 0 && d.statut === 'APPROUVE_PAR_MANAGER'"
+                 class="text-info mt-1"
+                 style="font-size: 0.75rem; font-style: italic;">
+              <i class="fas fa-bolt me-1"></i> Circuit direct (Pas de manager)
+            </div>
+          </td>
+
+          <td>
+            <div class="action-container" *ngIf="d.statut === 'APPROUVE_PAR_MANAGER'">
+              <button class="action-icon check-btn" (click)="validerDemande(d.id)" title="Valider définitivement">
+              <i class="fas fa-file-signature"></i> </button>
+              <button class="action-icon delete-btn" (click)="rejeterDemande(d.id)" title="Refuser">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+
+            <div *ngIf="d.statut === 'VALIDEE'">
+              <button *ngIf="isAnnulable(d.dateDebut)" class="btn-outline-danger" (click)="annulerConge(d.id)">
+                <i class="fas fa-undo"></i> Annuler
+              </button>
+
+              <span *ngIf="!isAnnulable(d.dateDebut)" class="text-muted small italic">
+                  <i class="fas fa-check-double me-1"></i> Consommé / En cours
+                </span>
+            </div>
+
+            <div *ngIf="d.statut === 'ANNULEE' || d.statut === 'REFUSEE'" class="text-muted small italic">
+              <i class="fas fa-check-double me-1"></i> Terminé
+            </div>
+
+            <div *ngIf="d.statut === 'EN_ATTENTE'" class="text-info-custom small italic">
+              <i class="fas fa-clock me-1"></i> Attente Manager
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination-container" *ngIf="totalPages > 1">
+      <div class="pagination-info">
+        Affichage de <b>{{ demandesPaginees.length }}</b> sur <b>{{ filteredDemandes.length }}</b> demandes de congés
+      </div>
+      <div class="pagination-controls">
+        <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)" class="btn-page">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <span class="page-number">Page {{ currentPage }} / {{ totalPages }}</span>
+
+        <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)" class="btn-page">
+           <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" *ngIf="showSaisieModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fas fa-pen-nib me-2"></i>Saisie Administrative</h3>
+        <button class="close-btn" (click)="closeSaisieModal()">&times;</button>
+      </div>
+
+      <form (ngSubmit)="validerSaisieDirecte()">
+        <div class="form-group mb-3">
+          <label class="form-label fw-bold">Employé</label>
+          <select [(ngModel)]="saisieRH.employeId" name="emp" class="form-select" required>
+            <option [value]="null" disabled selected>Choisir un employé...</option>
+            <option *ngFor="let e of employes" [value]="e.id">{{e.prenom}} {{e.nom}} ({{e.matricule}})</option>
+          </select>
+        </div>
+
+        <div class="form-group mb-3">
+          <label class="form-label fw-bold">Type de congé</label>
+          <select [(ngModel)]="saisieRH.typeCongeId" name="type" class="form-select" required>
+            <option [value]="null" disabled selected>Choisir le type...</option>
+            <option *ngFor="let t of typesConge" [value]="t.id">{{t.nom}}</option>
+          </select>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-6">
+            <label class="form-label fw-bold">Début</label>
+            <input type="date" [(ngModel)]="saisieRH.dateDebut" name="debut" class="form-control" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-bold">Fin</label>
+            <input type="date" [(ngModel)]="saisieRH.dateFin" name="fin" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="form-group mb-4">
+          <label class="form-label fw-bold">Motif / Justificatif</label>
+          <textarea [(ngModel)]="saisieRH.motif" name="motif" class="form-control" rows="3" placeholder="Ex: Congé flottant déclaré par téléphone..."></textarea>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-secondary" (click)="closeSaisieModal()">Annuler</button>
+          <button type="submit" class="btn btn-success">Enregistrer & Valider</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
